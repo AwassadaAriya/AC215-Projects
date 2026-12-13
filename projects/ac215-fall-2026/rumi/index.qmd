@@ -1,6 +1,6 @@
 ---
 title: "Rumi"
-subtitle: "The papers that matter to your research, every morning"
+subtitle: "Today’s hottest signals, without the clutter, picked for you."
 description: "Hundreds of machine learning papers appear on arXiv every day. Rumi places each day's papers and each researcher on one similarity map, and gives every researcher a front page of the papers closest to their work."
 author:
   - name: Alexandre Bismuth
@@ -13,7 +13,7 @@ author:
     github: iris-wuu
 categories: [LLM, RAG, Vector search, Kubernetes]
 image: cover.jpg
-image-alt: "A diagram: new arXiv papers become dots on a map grouped by theme, three researchers sit on the map, and each gets a front page of the papers closest to them."
+image-alt: "A student typing on his laptop at a table, with the words The life of a good (and busy) student and the Rumi logo."
 other-links:
   - text: Code on GitHub
     icon: github
@@ -30,13 +30,13 @@ In 2026, researchers face a new challenge: filtering the noise. In five arXiv ca
 
 Based on the famous quote credited to the Persian poet Rumi, "The art of knowing is knowing what to ignore," we built a tool that knows you, knows all of the latest research publications as well as what has been said about them, so that it can do the ignoring for you.
 
-## Researcher-centered platform
+## A researcher-centered platform
 
 Rumi is built around quality and ease of use. You sign in with Google or GitHub in two clicks. Setting up your profile then takes about a minute: if you like, connect your GitHub repositories, Notion workspace, Obsidian folder, Slack channels or Semantic Scholar profile. You can also upload any file and describe your research and interests in a few sentences.
 
 ![Setting up your profile: documents, accounts and a few sentences](app-onboarding.png){fig-alt="Setting up your profile: documents, accounts and a few sentences"}
 
-## Daily feed
+## The daily feed
 
 Every morning, Rumi shows you a front page:
 
