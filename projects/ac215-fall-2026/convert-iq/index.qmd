@@ -1,15 +1,15 @@
 ---
 title: "ConverterIQ"
 subtitle: "Finding and explaining faults in power converters"
-description: "When a power converter fails, engineers need to know why. ConverterIQ reads a short recording of its current, names the most likely fault, shows where it starts and explains what to check first."
+description: "ConverterIQ reads a short current recording from a power converter, names the most likely fault and explains what to check first."
 author:
   - name: Ching Chiu
   - name: Wenwen Yi
-  - name: Liladhar Paudel
+  - name: "Liladhar\u00A0\u201CLeela\u201D\u00A0Paudel"
     github: LiladharPaudel
     linkedin: liladhar-paudel-phd
 categories: [Time series, RAG, LLM, Kubernetes]
-term: "AC215/CSCIE115\u00A0Fall\u00A02026"
+term: "AC215/CSCIE115,\u00A0Fall\u00A02026"
 date: ""
 image: cover.jpg
 image-alt: "ConverterIQ cover: current waves become irregular at a line labeled Fault detected. Beside them, a robot stands inside a cycle of five steps: data, train, test, deploy and monitor."
@@ -85,5 +85,8 @@ We also learned three things that apply far beyond converters:
 /* This page only: show the course name with "/" in the footer. */
 .nav-footer-left p { font-size: 0; }
 .nav-footer-left p::after { content: "AC215/CSCI E-115 \00B7  Harvard University"; font-size: .825rem; }
+/* Show "Harvard" before the course link. */
+.project-meta > div:nth-child(2) { grid-column: 2 / -1; }
+.project-meta > div:nth-child(2) a::before { content: "Harvard "; }
 </style>
 ```
