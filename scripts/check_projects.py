@@ -2,8 +2,8 @@
 
 The "Check pull request" workflow runs this script on each pull request. It checks that
 each project is in projects/<course-term>/<project>/index.qmd, that the required front
-matter fields are filled in (including links to the GitHub repository and the video),
-that no template placeholder is left, and that every image
+matter fields are filled in (including a link to the GitHub repository; a video link is
+reviewed by staff, not checked here), that no template placeholder is left, and that every image
 exists (with the exact upper/lower case) and is under 1 MB.
 
 Usage (needs PyYAML):  python3 scripts/check_projects.py
@@ -84,8 +84,8 @@ def check_project(folder):
     if links and not any(str(link.get("href", "")).startswith("https://github.com/") for link in links):
         report(page, "'other-links' needs a link to your project's GitHub repository "
                      "(an href that starts with https://github.com/)")
-    if links and not any("video" in str(link.get("text", "")).lower() for link in links):
-        report(page, "'other-links' needs a link to your video (an entry whose text contains 'video')")
+    # No video check: staff can accept a page without a video link, and this script checks
+    # every project on every pull request, so one accepted exception would fail all of them.
     for number, line in enumerate(lines, 1):
         for placeholder in PLACEHOLDER.findall(line):
             report(page, f"replace the template placeholder '{placeholder}'", number)
