@@ -1,7 +1,7 @@
 ---
 title: "The Better Bettor"
-subtitle: "An honest AI coach for college football betting"
-description: "The Better Bettor predicts every FBS game of the week, compares the predictions with sportsbook lines, and has an AI coach explain each bet in plain English. It sizes stakes with caps, locks each week's plan before kickoff and grades it in public, and it says so when the market beats the model."
+subtitle: "An honest AI coach and research team for college football"
+description: "The Better Bettor predicts every FBS game of the week, compares the predictions with sportsbook lines, and has an AI coach explain each bet in plain English. Market Intel adds source-linked player news and paper plans, and every plan is graded in public, even when the market beats the model."
 author:
   - name: Liwei Li
   - name: Dilzafer Singh
@@ -19,61 +19,77 @@ other-links:
     href: https://www.youtube.com/watch?v=YOUR-VIDEO-ID
 ---
 
-Every fall Saturday, millions of fans bet on college football - including an estimated [two-thirds of students living on campus](https://www.ncaa.org/media-center-ncaa-releases-sports-wagering-survey-data/) - usually on a hunch or their favorite teams or a prayer that feels a lot like a fourth-quarter Hail Mary. We built **The Better Bettor** to ask a harder question: can a machine-learning model, paired with an AI coach, help fans make more disciplined bets, and be honest when it can't?
+Every fall Saturday, college football fans make predictions on a hunch, a favorite team, or a prayer that feels a lot like a fourth-quarter Hail Mary. We built **The Better Bettor** to ask a harder question: can a machine-learning model, an AI coach and a research team help fans think more clearly - and be honest when the numbers don't deliver?
 
 ## The problem: a tough market and undisciplined bettors
 
-Betting lines are hard to beat. Sportsbooks set them with "sharp" models and adjust them as wagers come in, and they keep a cut of every bet ("the **vig**"). At standard odds of -110, a bettor has to win 52.4% of the time to break even.
+Betting lines are hard to beat. Sportsbooks set them with "sharp" models, adjust them as wagers come in, and keep a cut of every bet (the **vig**). At standard odds of -110, a bettor must win 52.4% of the time to break even.
 
-Most recreational bettors - known as "squares" - face three challenges:
+Most recreational bettors - "squares" - face three challenges:
 
-- **No numbers of their own.** Without an independent prediction, there's no way to tell a good line from a bad one.
-- **No context.** Stats, injuries and matchups are scattered across dozens of sites.
-- **No discipline.** Stakes are sized by gut feel, losses get chased, and few people track their results.
+- **No numbers of their own** to judge the line against.
+- **No context:** stats, injury reports and matchups are scattered across dozens of sites.
+- **No discipline:** stakes sized by gut feel, losses chased, results rarely tracked.
 
 ## The solution: a weekly game plan with a coach
 
-The Better Bettor is a web app that walks a fan through a betting week like an offensive coordinator - minus the headset and yelling:
+The Better Bettor walks a fan through a betting week like an offensive coordinator - minus the headset and yelling:
 
-1. **Scan the week.** Every FBS matchup gets a card with our predicted score, the sportsbook line, and the model's and the market's win chances. Value games are flagged; risky ones get a *Caution* tag.
-2. **Research a game.** The matchup page shows the range of likely outcomes and a **betting coach**, an AI that explains in plain English why the model and the market disagree. Fans can ask it follow-up questions - weekly film study without the 5:00 am practice.
-3. **Size the bets.** The bet slip suggests stakes with a cautious version of the Kelly criterion, a classic formula for sizing bets to an edge, capped so no single game can sink the week.
-4. **Lock and grade.** The plan is frozen before kickoff and graded against real results afterward, so the track record can't be quietly rewritten. No punting on accountability.
+1. **Scan the week.** Every FBS matchup gets a card with our predicted score, the sportsbook line, and the model's and the market's win chances, with value and *Caution* tags.
+2. **Research a game.** An AI **betting coach** explains in plain English why the model and the market disagree, and takes follow-up questions - film study without the 5:00 a.m. practice.
+3. **Size the bets.** The bet slip suggests capped stakes using a cautious version of the Kelly criterion.
+4. **Lock and grade.** Plans are frozen before kickoff and graded afterward, so the record can't be quietly rewritten. No punting on accountability.
 
-![The home page: every game of the week, with the model's and the market's win chances side by side.](app-this-week.png){fig-alt="The app's week view: a grid of game cards, each showing two teams, their predicted scores, the line, bars comparing the model's and the market's win chances, and a best bet with its expected value and an Add to slip button."}
+![Gameintel, the home page, for the first week of bowl games: the model's and the market's win chances side by side, with the research team's roles at the top right.](bowl-week.png){fig-alt="The Gameintel page in dark mode, titled Bowl week 1 best bets. The top right lists the roles: Mike for GameIntel, Liwei for MarketIntel, Dilzafer for NewsAggregator, Pavlos for BookMaker and Raima for GameResult. Six game cards show predicted scores, the line, bars comparing the model's and the market's win chances, and a best bet with its expected value, or no value bet."}
+
+## Market Intel: the bettor's research team
+
+A prediction is a starting point, not the whole story. **Market Intel** puts the forecast, the market and the evidence in one conversation, through five named roles:
+
+- **Mike:** the GameIntel model's projection.
+- **Liwei:** a research projection - a second view, not a guarantee.
+- **Dilzafer:** player-news context through **askDilzafer**, an evidence-grounded chat.
+- **Pavlos:** the bookmaker's line and odds, the market benchmark.
+- **Raima:** the final result, so the team can look back.
+
+They are roles in a research conversation, not agents placing wagers.
+
+![Gametime puts Mike, Liwei and Pavlos side by side on the moneyline and the spread for each upcoming game, with askDilzafer one click away.](gametime.png){fig-alt="The Gametime page in dark mode, listing upcoming games by date: Kennesaw State at Tulsa and South Alabama at Fresno State. Each game has a Moneyline panel and a Spread panel with three circles labeled Mike, Liwei and Pavlos, joined by dashed lines, and a bar under each circle showing that role's win percentages for the two teams. An askDilzafer button sits beside each game."}
+
+**PlayerIntel** collects injury and availability reports from a college football news feed, each shown with an evidence snippet and source link, and stale or conflicting reports flagged. askDilzafer answers from that evidence with citations, or says when there isn't enough. The reports are unverified and don't change the forecasts.
+
+![PlayerIntel: each report shows the player, team, reported status, the evidence snippet and a link to its source.](playerintel.png){fig-alt="The PlayerIntel page in dark mode, with a matchup picker and search fields for player, team and status. Below are report cards: two Alabama players with reported status Out, each with a quoted snippet saying they are turning pro, and a South Alabama player with reported status Available. Each card shows when the report was observed, the game date and a link to the source article."}
+
+Subscribers put the research to work in **Gametime** (study a matchup), **Gameplan** (save $1 paper picks, odds frozen) and **Gamehut** (review them against results). It's paper tracking, never real money.
 
 ## How it works
 
-Under the hood, small services each do one job:
+Small services on Google Cloud each do one job:
 
-- **Data.** An ingestion service pulls team statistics from the College Football Data API and sportsbook odds, keeping the best line for each game.
-- **Prediction.** A gradient-boosting model, trained on 12,257 team-games from 2018 to 2025, predicts each team's points. A Monte Carlo simulation then turns that into a range of outcomes and a win probability.
-- **Retrieval.** Team stats and betting-guidance notes live in a vector database (Qdrant). For each matchup, the app retrieves only the relevant facts (retrieval-augmented generation), so the coach cites real numbers instead of inventing them.
-- **The coach.** A large language model (Anthropic's Claude) turns the prediction, the line and those facts into a written analysis.
+- **Data.** Team statistics from the College Football Data API, plus the best sportsbook line per game.
+- **Prediction.** A gradient-boosting model, trained on 12,257 team-games from 2018 to 2025, predicts each team's points; Monte Carlo simulation turns that into outcome ranges and win probabilities.
+- **The coach.** Anthropic's Claude combines stats and betting guidance retrieved from a Qdrant vector database with the prediction and the line.
+- **Market Intel.** Gemini extracts injury and availability claims from the news feed, and a separate Vertex AI RAG corpus grounds askDilzafer's answers.
 
 ![How the parts fit together: stats and odds flow through a score model and a vector database into the app, and a weekly retraining job replaces the model only when the new one is as good.](architecture.png){fig-alt="Architecture diagram. Team stats from College Football Data and betting lines from sportsbooks feed an ingestion step, which feeds a vector database of team stats and betting notes and a score model using gradient boosting and Monte Carlo ranges. Both feed the app, which computes the edge against the line, sizes stakes with Kelly, has the Claude coach write the analysis, and locks and grades plans. Below, weekly retraining on Vertex AI sends a new model to the score model only if it is as good on unseen games."}
 
-The app runs on Google Cloud, and its Kubernetes version scaled from one server to three under a 250-user load test with zero failed requests. Every Tuesday in season, a Vertex AI pipeline retrains the model and promotes it only if it does at least as well on the same held-out games. Every code change runs 279 automated tests before it deploys.
+On Kubernetes, the app scaled from one server to three under a 250-user load test without a failed request. Every Tuesday in season, a Vertex AI pipeline retrains the model and promotes it only if it does at least as well on held-out games.
 
 ## The honest result: the market is still smarter
 
-We tested the model the way a skeptic would. We replayed the whole 2025 season, 601 games, and predicted each one using only the games played before it, so no future information leaked in.
+We replayed the 2025 season, 601 games, predicting each one using only earlier games.
 
 | 2025 season, weeks 4 to 16 | Our model | Sportsbook closing line |
 |---|---|---|
 | Average miss on the final margin | 13.5 points | 11.8 points |
 | Picks that beat the spread | 49.6% | needs 52.4% to profit |
 
-The model's apparent edges promised a 15.4% return. Betting them actually returned 0.6%.
+The model's apparent edges promised a 15.4% return; betting them actually returned 0.6%.
 
-Many projects would bury that result. We put it on the screen: picks are labeled **paper picks**, a tracked experiment rather than advice, and every locked week is graded on the Track Record page. The impact is less about beating Vegas than showing what disciplined, measurable betting looks like:
-
-- **Education.** The coach explains spreads, moneylines, vig and expected value in plain language, game by game.
-- **Discipline.** Stake caps, locked plans and honest grading replace gut feel and selective memory.
-- **A yardstick.** The 2025 backtest and the weekly retraining make every future model improvement measurable.
+Many projects would bury that result. We put it on the screen: picks are labeled **paper picks**, and every locked week is graded publicly. The impact is less about beating Vegas than showing what disciplined research looks like: plain-language **education** on spreads, vig and expected value; forecasts, player news and the market line in one **context**; and paper plans with honest grading as a **yardstick** for every future improvement.
 
 ## What's next
 
-The statistics can't see a starting quarterback's injury. Extracting injury reports from news with Google's Gemini, and feeding them into the predictions is the next step. Further out, we plan a team of AI agents that research, debate and size bets together, graded just as honestly.
+Whether verified injury news should feed the forecasts needs careful evaluation. Further out, we plan agents that research, debate and size bets together - graded just as honestly.
 
-Try the live app at [bettor-web-541963950064.us-central1.run.app](https://bettor-web-541963950064.us-central1.run.app). It is an educational project, not betting advice.
+Try the [live app](https://bettor-web-541963950064.us-central1.run.app): PlayerIntel is public; subscriber tools need a staff-approved Google sign-in. It's an educational project for paper tracking, not betting or medical advice.
