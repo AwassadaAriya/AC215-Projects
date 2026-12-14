@@ -24,7 +24,7 @@ other-links:
 
 ## A converter fails. What went wrong?
 
-Imagine a solar farm that suddenly stops sending power to the grid. The panels are fine. The problem is in a power converter, the electronics that connect solar farms, wind turbines and battery systems to the grid. Until someone finds the cause, the site may produce nothing.
+Imagine a solar farm that suddenly stops sending power to the grid. The panels are fine. The problem is in a power converter, the device that turns the panels’ direct current into the alternating current the grid uses. Until someone finds the cause, the site may produce nothing.
 
 The clues are often in the electrical current. A healthy converter produces three smooth waves, and a fault distorts them. But there are many kinds of fault, some look alike, and reading the waves takes time and experience.
 
@@ -40,7 +40,7 @@ We tested the model only on recordings it had never seen, and we track each vers
 
 Our model is a small neural network, a 1D CNN, that learns directly from the waves. Most cycles are healthy, so we gave rare faults extra weight during training. The app groups the model’s 48 conditions into eight categories that an engineer can act on. The app also has an assistant that explains the result. It uses ChromaDB, a searchable database, to find the most relevant passages in our reference documents. Gemini, Google’s large language model (LLM), then uses those passages to write an explanation that names its sources.
 
-One idea did not work. A recording can be faulty too, for example when a sensor fails. We expected the model’s confidence to drop, which could serve as a warning. To test this, we erased one of the three waves. The model stayed confident: low confidence caught only about 3% of the damaged cycles. So we tried a different measure, called an energy score, which estimates how much a recording resembles the data the model learned from. It caught 24% to 76%, depending on which wave was missing. It is not perfect, but it is much better, and ConverterIQ now uses it to warn engineers about unusual recordings.
+One idea did not work. A recording can be faulty too, for example when a sensor fails. We expected the model’s confidence to drop, which could serve as a warning. To test this, we erased one of the three waves. The model stayed confident: low confidence caught only about 3% of the damaged cycles. So we tried a different measure, called an energy score, which estimates how much a recording resembles the data the model learned from. It caught 24% to 76%, depending on which wave was missing. It still misses many, but it is much better, and ConverterIQ now uses it to warn engineers about unusual recordings.
 
 ## Behind the scenes
 
@@ -56,7 +56,7 @@ We compared our model with two widely used methods, a decision tree and a random
 
 ![Test results on 57,639 cycles, in percent. Our model is the green bar, labeled CNN.](model_comparison_chart.png){fig-alt="Bar chart of test results in percent for the decision tree, the random forest and our model. Accuracy: 86.11, 88.41 and 79.64. Balanced accuracy: 64.00, 62.28 and 73.52. Macro-F1: 64.05, 63.44 and 65.57."}
 
-The others win on accuracy, largely because most cycles are healthy. Two other measures count every condition equally. Our model is clearly better on balanced accuracy, which shows how many cases of each condition it finds. It is slightly better on Macro-F1, which also penalizes false alarms. Finding rare faults is the goal, so we chose our model. Some faults, especially types of harmonic distortion, are still hard to tell apart.
+The others win on accuracy, largely because 71.5% of all cycles are healthy. Two other measures count every condition equally. Our model is clearly better on balanced accuracy, which shows how many cases of each condition it finds. It is slightly better on Macro-F1, which also penalizes false alarms. Finding rare faults is the goal, so we chose our model. Some faults, especially types of harmonic distortion, are still hard to tell apart.
 
 The quality gate also proved useful. A newly trained model scored slightly higher overall, but it missed too many cases of eight fault types. The gate rejected it, and the live model stayed.
 
@@ -66,7 +66,7 @@ An engineer uploads a recording of 29 cycles, a little over half a second of cur
 
 ![ConverterIQ replays a recording. The waves turn irregular at cycle 19, and the timeline changes from green to red.](app-fault.png){fig-alt="Screenshot of ConverterIQ: three smooth current waves become irregular at cycle 19 of 29. Below them, a timeline changes from green healthy cycles to red fault cycles."}
 
-Knowing the fault’s name is not enough to fix it, so the engineer asks the assistant. It suggests finding which of the three connections has lost its current, then inspecting the fuse and the contactor (a heavy-duty switch) on that line.
+Knowing the fault’s name is not enough to fix it, so the engineer asks the assistant. It suggests checking whether any of the three connections has lost its current, then inspecting the fuse and the contactor (a heavy-duty switch) on that line.
 
 ![The assistant explains the fault, names its source and suggests what to inspect first.](app-assistant.png){fig-alt="Screenshot of the ConverterIQ assistant explaining a grid phase disconnection, with the source file named after each claim and a list of what to inspect first."}
 
