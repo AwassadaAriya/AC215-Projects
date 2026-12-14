@@ -1,0 +1,80 @@
+---
+title: "Triage"
+subtitle: "Matching patients to clinical trials, one explained criterion at a time"
+description: "Clinical trial coordinators screen patients against thousands of trials by hand. Triage splits every trial's eligibility text into single criteria, tags each with a fine-tuned small model, and returns a patient's top 3 breast cancer trials with a verdict and reason for every criterion."
+author:
+  - name: Salley Fang
+    github: sfang06
+  - name: Srinidhi Arumugam
+    github: sarumu2421
+  - name: Ashakiran Rochette
+    github: abrochette
+categories: [LLM, RAG, Fine-tuning, Kubernetes, Healthcare]
+image: cover.jpg
+image-alt: "Triage title slide: the Triage name and a heart-in-hands logo, with the team members' names."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/sarumu2421/ac215_Triage
+  - text: Demo video
+    icon: play-btn
+    href: https://drive.google.com/file/d/1KGgGYo3wLAuPY_P2DHdujE57MySviHw-/view?usp=sharing
+---
+
+## Problem
+
+Clinical trials give patients a path to new treatments that may not yet be widely available. But matching a patient to a trial they qualify for is slow, manual, and error-prone. A coordinator reads a trial's full inclusion and exclusion criteria, often dense free text, and checks each one against the patient's history, medications, and lab values. Enrollment closes once a trial hits its target, so a slow or missed match can cost a patient the trial entirely.
+
+![Eligibility criteria from one breast cancer trial (trial id: NCT07377643).](eligibility-scroll.gif){fig-alt="Animation scrolling through the long eligibility criteria of breast cancer trial NCT07377643: numbered inclusion and exclusion criteria with lab thresholds, time windows and prior-treatment rules."}
+
+For breast cancer alone, [ClinicalTrials.gov](https://clinicaltrials.gov/) lists over 3,000 trials that are recruiting or about to start, each with roughly 15–30 criteria. This wording makes it difficult for language models to reason properly: one 2026 study measured 45–58% accuracy on negated criteria (e.g., "no prior immunotherapy") versus over 90% on affirmative ones ([Zhou et al., 2026](#references)). Existing tools like TrialGPT makes these calls in one shot, with no checkable record of its reasoning.
+
+![Two of the 3,000+ open breast cancer trials on ClinicalTrials.gov (Dec. 2026).](ctgov-search.png){fig-alt="ClinicalTrials.gov search results showing 3,049 recruiting or not-yet-recruiting breast cancer studies, with two trial listings: one in Barcelona, Spain and one in Guangzhou, China."}
+
+## Solution
+
+[Triage](https://triage-8-233-100-184.sslip.io/) is a screening aid for trial coordinators that splits, checks, and explains eligibility, one criterion at a time. A coordinator enters a patient, and Triage returns the top 3 trials with a verdict and reason for every criterion, so coordinators can use their own judgment instead of trusting an LLM blindly. When a criterion is unknown, the coordinator sets it in the review queue, and Triage saves that decision.
+
+Triage works in two stages: **ingest**, which organizes every trial ahead of time, and **match**, which runs for each patient.
+
+## Technical approach
+
+![Triage's two stages: ingest once, match per patient.](architecture.png){fig-alt="Diagram in two lanes. Ingest, once ahead of time: ClinicalTrials.gov, split eligibility text into single criteria, tag with fine-tuned Qwen (LoRA), embed with Gemini, store in Postgres with pgvector. Match, for every patient: patient profile, retrieve similar criteria and candidate trials, Gemini judges inclusion criteria, double-checks all criteria including exclusions, result with best trial and runners-up marked met, not met or unknown. Runs on Google Cloud: Kubernetes, Cloud SQL, Vertex AI and Gemini."}
+
+### Ingest: turning trial text into checkable pieces
+
+Ingest pulls breast cancer trials from ClinicalTrials.gov and splits their eligibility text into 40,601 single criteria. It tags each with the logic it contains (negation, time window, numeric threshold, demographic, administrative), then stores them in Postgres with vector embeddings so similar criteria can be found later.
+
+### Teaching a small model to tag criteria
+
+Sending 40,000+ criteria to a large hosted model like Google's Gemini costs money on every call and runs into rate limits. So we fine-tuned a small open-weight model we can run ourselves, Qwen2.5 (1.5 billion parameters). Prompted alone, it scored 0.39 macro F1 (the average F1 across the 5 tags).
+
+We used Gemini to label 1,500 criteria, then fine-tuned Qwen on those labels with LoRA. LoRA freezes all of Qwen's original weights and trains only small extra weight matrices, so a run fits on one cloud GPU. On 100 hand-labeled test criteria, fine-tuned Qwen scored **0.92**, within 0.04 of Gemini (0.96).
+
+![Fine-tuning took Qwen from 0.39 to 0.92 F1 (95% CIs, 100 test criteria).](f1-results.png){fig-alt="Dot plot of test macro F1 with 95% confidence intervals: prompt-only Qwen 0.39, LoRA on 500 examples 0.89, on 1,000 examples 0.93, on 1,500 examples (final) 0.92, and Gemini 0.96."}
+
+### Retraining and automated testing
+
+When training data or code changes, GitHub Actions starts a Vertex AI pipeline: train, predict, score, then gate. A new model replaces production only if its test F1 is at least 0.90 and no more than 0.02 below production's. Every push also runs each service's unit tests (failing below 85% coverage), then integration and browser tests on the whole app.
+
+### Finding the right trial for a patient
+
+Matching takes five steps. A demographic filter drops trials the patient clearly fails on age or pregnancy, about 21 per patient. Next, we search two ways, by criteria and by trial summaries, and merge the rankings. A Gemini rerank narrows these to 10 candidates. Gemini judges each candidate's inclusion criteria, picks the best trial, and confirms the top 3 against all criteria, including exclusions. If it can't tell whether a criterion is met, it marks it as unknown for the coordinator to resolve.
+
+### Deployment
+
+Triage runs on Google Kubernetes Engine (GKE Autopilot), with all infrastructure defined as code in Pulumi. KEDA autoscales the app on live traffic and scales it to zero after five idle minutes.
+
+## Demo
+
+![A patient's results in Triage: each top trial with a decision, the reasoning, and inclusion and exclusion verdicts.](triage-result.gif){fig-alt="Animation scrolling through Triage's Candidate Trials page for one patient: ranked trial cards, each with a decision badge, a paragraph of clinical reasoning, and collapsible inclusion and exclusion criteria with counts met, not met and unknown."}
+
+## Impact
+
+Instead of facing 3,000+ open trials with no clear place to start, a coordinator gets a shortlist of three in about a minute, with a reason given for every individual criterion. Anything the patient's record can't answer is flagged as a question for the coordinator rather than guessed, so nothing is silently ruled out.
+
+Triage is a screening aid that keeps a human in the loop; it is not a decision-maker. It was tested only on synthetic patients, and the final eligibility call still falls to the coordinator and patient's care team. Next, we want to test it with real coordinators, expand beyond breast cancer, and refresh trials automatically.
+
+## References
+
+Zhou, Zhejian, et al. "How Language Models Process Negation." arXiv, 2026.
