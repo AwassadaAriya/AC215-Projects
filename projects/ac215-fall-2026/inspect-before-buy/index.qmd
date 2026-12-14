@@ -4,10 +4,15 @@ subtitle: "What does “excellent condition” mean on a used iPhone?"
 description: "A seller’s screenshot can show the right number for the wrong phone. InspectBeforeBuy helps used phone buyers check eBay listings against their budget, ask for missing evidence and spot possible screen damage."
 author:
   - name: Zhuolun Wu
+    github: jackwu-beep
   - name: Yifan Xu
+    github: yifanxu322
   - name: Yanle Lyu
+    github: LYL55555
   - name: Yuan Zhang
+    github: alz2z
   - name: Zheng Ma
+    github: zhengma-cyber
 categories: [Agent, RAG, Computer vision, Fine-tuning, Kubernetes]
 image: cover.jpg
 image-alt: "A phone displays 96% maximum battery capacity beside the question “Whose phone?”"
