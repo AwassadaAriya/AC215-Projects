@@ -46,7 +46,7 @@ One idea did not work. A recording can be faulty too, for example when a sensor 
 
 ![How ConverterIQ runs on Kubernetes, and how the app and its model are updated.](solution-architecture.png){fig-alt="Architecture diagram. An engineer's browser reaches a load balancer, a web page and a prediction service inside Google Kubernetes Engine. The service reads the recording, runs the 1D CNN and checks the input, with backup rules if the model cannot load. Its assistant uses a knowledge index and Vertex AI. Two rows below show updating the app (merge, test, build, deploy, check) and updating the model (train, quality gate, pull request, review, merge)."}
 
-The web page and the prediction service run in containers on Google Kubernetes Engine. When we merge to `main`, GitHub Actions tests the change, builds it and puts it live. One real update took about eight minutes.
+The web page and the prediction service run in the cloud, on Google Kubernetes Engine. Our code lives on GitHub. When we merge a change into the main version, an automated workflow (GitHub Actions) tests it, builds it and puts it live. One real update took about eight minutes.
 
 A new model has a stricter path. After training on Vertex AI, it must pass a quality gate: 50 checks against the live model, including one for each of the 48 conditions. A person then approves it before release.
 
