@@ -32,11 +32,11 @@ ConverterIQ speeds up that first step. It turns a short recording of the current
 
 ## Teaching a model to recognize faults
 
-- About 387,000 current cycles from the public [Power Converter Fault Diagnosis Dataset](https://zenodo.org/records/20484338) (García Campos and colleagues, CC BY 4.0).
+- About 387,000 current cycles (each is one full wave) from the public [Power Converter Fault Diagnosis Dataset](https://zenodo.org/records/20484338) (García Campos and colleagues, CC BY 4.0).
 - 48 conditions: healthy operation and 47 kinds of fault.
 - A real-time simulator of a 2-megawatt converter produced the recordings. They do not come from equipment in the field.
 
-We kept each recording in only one group, training, validation or testing, so the model is tested on recordings it has never seen. The data is versioned with DVC.
+We tested the model only on recordings it had never seen, and we track each version of the data with a tool called DVC.
 
 Our model is a small neural network, a 1D CNN, that learns directly from the waves. Most cycles are healthy, so we gave rare faults extra weight during training. The app groups the model’s 48 conditions into eight categories that an engineer can act on. The app also has an assistant that explains the result. It uses ChromaDB, a searchable database, to find the most relevant passages in our reference documents. Gemini, Google’s large language model (LLM), then uses those passages to write an explanation that names its sources.
 
@@ -52,11 +52,11 @@ A new model has a stricter path. After training on Vertex AI, it must pass a qua
 
 ## Did it work?
 
-We compared our model with two common baselines, a decision tree and a random forest, on cycles that none of them had seen:
+We compared our model with two widely used methods, a decision tree and a random forest, on cycles that none of them had seen:
 
 ![Test results on 57,639 cycles, in percent. Our model is the green bar, labeled CNN.](model_comparison_chart.png){fig-alt="Bar chart of test results in percent for the decision tree, the random forest and our model. Accuracy: 86.11, 88.41 and 79.64. Balanced accuracy: 64.00, 62.28 and 73.52. Macro-F1: 64.05, 63.44 and 65.57."}
 
-The baselines win on accuracy, largely because most cycles are healthy. Two other measures count every condition equally. Our model is clearly better on balanced accuracy, which shows how many cases of each condition it finds. It is slightly better on Macro-F1, which also penalizes false alarms. Finding rare faults is the goal, so we chose it. Some faults, especially types of harmonic distortion, are still hard to tell apart.
+The others win on accuracy, largely because most cycles are healthy. Two other measures count every condition equally. Our model is clearly better on balanced accuracy, which shows how many cases of each condition it finds. It is slightly better on Macro-F1, which also penalizes false alarms. Finding rare faults is the goal, so we chose our model. Some faults, especially types of harmonic distortion, are still hard to tell apart.
 
 The quality gate also proved useful. A newly trained model scored slightly higher overall, but it missed too many cases of eight fault types. The gate rejected it, and the live model stayed.
 
