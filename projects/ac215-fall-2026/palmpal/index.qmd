@@ -5,6 +5,7 @@ description: "Palm species are hard to tell apart, and good information about th
 author:
   - name: William Feng
     github: wfeng19
+  - name: Jonathan Bourne
   - name: Aljazi Al Maghlouth
   - name: Yankai Su
     github: palmtree100
@@ -25,9 +26,7 @@ DRAFT (Will). Musa and Aljazi: please finish and edit. Open items:
 - cover.jpg is still the template's placeholder: replace it with a 1200 x 675 JPG under 1 MB, and write image-alt.
 - Add the video link once it is uploaded (public or unlisted, viewable without signing in).
 - The GitHub repository must be public before we submit.
-- Aljazi: add your GitHub username (and LinkedIn if you want); everyone: check your names.
-- Demo section: update the screenshot/text once the new UI is in.
-- Musa: confirm which classifier the deployed app serves (the code ships ConvNeXt-Tiny; the best benchmark model is fine-tuned EfficientNet-B0).
+- Aljazi and Jonathan: add your GitHub usernames (and LinkedIn if you want); everyone: check your names.
 - Acknowledgments: add anyone we should thank.
 Delete this comment before the PR is merged.
 -->
@@ -54,7 +53,7 @@ The answer surprised us. Using a bigger model or doubling the training photos ea
 
 We deliberately avoided models pretrained on iNaturalist data: our photos come from iNaturalist, so those models may already have seen our test images.
 
-**Answering questions.** The chatbot uses retrieval-augmented generation (RAG). We split the reference documents into short passages, turn each into an embedding with Google's Gemini embedding model, and store them in a ChromaDB vector database. For each question, PalmPal retrieves the closest passages and asks Gemini to answer using only them. This keeps answers grounded in sources instead of the model's memory.
+**Answering questions.** The chatbot uses retrieval-augmented generation (RAG). We split the reference documents into short passages, turn each into an embedding with Google's Gemini embedding model, and store them in a ChromaDB vector database. For each question, PalmPal retrieves the closest passages and asks Gemini to answer using only them. This keeps answers grounded in sources instead of the model's memory. PalmPal also passes along the species it identified, so a follow-up question is answered about that palm.
 
 ## System architecture
 
@@ -67,7 +66,7 @@ PalmPal runs as four containers:
 
 They run on **Google Kubernetes Engine**, defined in code with **Pulumi**, and an autoscaler adds copies of a service under heavy traffic.
 
-Every change goes through **GitHub Actions**. A linter and 334 automated tests (unit, integration and end-to-end) must pass, with at least 70% code coverage for every service; ours ranges from 93% to 100%. When a change is merged into the main branch, the pipeline builds new container images and rolls them out to the cluster. Training runs as a **Vertex AI pipeline** (prepare data, train, evaluate), and a quality gate stops a model that scores below a set threshold.
+Every change goes through **GitHub Actions**. A linter and 377 automated tests (unit, integration and end-to-end) must pass, with at least 70% code coverage for every service; ours ranges from 93% to 100%. When a change is merged into the main branch, the pipeline builds new container images and rolls them out to the cluster. Training runs as a **Vertex AI pipeline** (prepare data, train, evaluate). When the training code or data changes, GitHub Actions reruns it, and a quality gate keeps only a model that scores above a set threshold.
 
 ## Results
 
@@ -83,7 +82,7 @@ The right species is among PalmPal's five suggestions nine times out of ten, whi
 
 ## Demo
 
-![PalmPal identifying an uploaded palm photo and showing its five most likely species.](app.png){fig-alt="Screenshot of the PalmPal web app. A photo of a potted palm beside a pool, the top prediction Chrysalidocarpus lutescens at 33.8% confidence, and bars for the next four species."}
+![PalmPal identifies a palm from a photo, then answers a follow-up question in the same chat. When its references do not cover a question, it says so instead of guessing.](app.png){fig-alt="Screenshot of the PalmPal chat. The user attaches a photo of a potted palm beside a pool and asks what it is; PalmPal predicts Chrysalidocarpus lutescens with 33.8% confidence. The user asks how often to water it, and PalmPal replies that its sources do not cover watering for this species."}
 
 The video walks through identifying a palm from a photo, asking the chatbot about it, and scaling the app on Kubernetes.
 
@@ -91,7 +90,7 @@ The video walks through identifying a palm from a photo, asking the chatbot abou
 
 - **Test the cheapest change first.** Fine-tuning a small model beat a bigger model and twice the data, at a fraction of the cost.
 - **Splits decide whether results mean anything.** Grouping photos by tree and freezing the test set kept our accuracy honest across dataset versions.
-- **Automate early.** Tests in CI caught broken changes before they reached the shared app, so three people could work on it at once.
+- **Automate early.** Tests in CI caught broken changes before they reached the shared app, so the four of us could work on it at once.
 
 ## Acknowledgments
 
