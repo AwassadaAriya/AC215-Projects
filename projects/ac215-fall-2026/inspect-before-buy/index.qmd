@@ -1,0 +1,102 @@
+---
+title: "InspectBeforeBuy"
+subtitle: "What does “excellent condition” mean on a used iPhone?"
+description: "A seller’s screenshot can show the right number for the wrong phone. InspectBeforeBuy helps used phone buyers check eBay listings against their budget, ask for missing evidence and spot possible screen damage."
+author:
+  - name: Zhuolun Wu
+    github: jackwu-beep
+    linkedin: zhuolun-wu-aa90a4247
+  - name: Yifan Xu
+    github: yifanxu322
+    linkedin: yifanxu-tiffany
+  - name: Yanle Lyu
+    github: LYL55555
+    linkedin: yanlelyu
+  - name: Yuan Zhang
+    github: alz2z
+    linkedin: yuan-zhang-0674a5267
+  - name: Zheng Ma
+    github: zhengma-cyber
+    linkedin: zhengma318
+categories: [Agent, RAG, Computer vision, Fine-tuning, Kubernetes]
+image: cover.jpg
+image-alt: "A phone displays 96% maximum battery capacity beside the question “Whose phone?”"
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/jackwu-beep/AC215_OtherCandidate/tree/main
+  - text: Demo video
+    icon: play-btn
+    href: https://drive.google.com/file/d/1CqpsmuEWNZjy10eERA6-qXw2f6TCsMm2/view?usp=sharing
+---
+
+## Would you buy the $185 phone?
+
+You have $200 to spend. You find an iPhone 13 for $185 in “excellent condition.” A thin line crosses the glass. It looks like a reflection until you swipe to the next photo, where the screen is too dark to tell.
+
+The seller says the battery “works great.” How much of its original capacity does it hold? What would you ask the seller to send?
+
+## How we check a seller’s claim
+
+Tell InspectBeforeBuy you want an iPhone 13 under $200 with a good battery. You decide whether the budget includes tax and what “good” means. Let’s set a minimum battery health of 90%.
+
+Our AI agent uses a language model to read each listing and decide what to check next. The $185 price clears the budget check. For the battery, the agent can consult [Apple’s guidance](https://support.apple.com/en-us/101575) and draft a request for a Maximum Capacity screenshot. Rules check whether the evidence belongs to the phone for sale before applying your threshold.
+
+## How one screenshot changed the best deal by $50
+
+We compared three 512 GB iPhone 15 Pro listings using eBay prices from December 13, 2026. Simulated replies and battery readings let us change one fact at a time.
+
+![Only A qualifies. C costs $479, but its battery health is 87%.](before.jpg){fig-alt="At a 90% minimum, phone A passes at 93% for $549.95, B lacks evidence at $499.95 and C falls short at 87%."}
+
+Open **Evidence & messages** on B. The buyer asks for a screenshot from the phone for sale.
+
+![The seller explains that the 96% reading came from another phone.](battery-evidence.jpg){fig-alt="Phone B’s listing shows battery health as unknown and asks for a current screenshot because the first reading belongs to another device."}
+
+Turn on **Add a current battery screenshot for phone B**, then select **Compare all 3**.
+
+![B now qualifies at $499.95, exactly $50 less than A.](after.jpg){fig-alt="The new screenshot places B at 92% battery health. Both A and B qualify, and B has the lower price."}
+
+That’s why a verified 92% on B carries more weight than the original claim of 96%.
+
+## Data and screen inspection
+
+Back to that line across the glass. To train a crack detector, we reviewed 520 phone photos, excluded unsuitable views and grouped near-duplicates. Of the 391 photos we kept, 274 went into training, 59 into validation and 58 into testing. We versioned the images and splits with DVC and Google Cloud Storage.
+
+![A training photo shows how fine cracks can disappear against a dark display.](cracked-screen.jpg){fig-alt="Several fine cracks run across the front glass of a white phone with its screen off." width=45%}
+
+With so little data, we started with ResNet-18, a model that had already learned to recognize patterns in ImageNet photos. We converted photos to grayscale to emphasize edges and texture, then fine-tuned the last block and classifier. We then added 216 training photos, keeping the validation and test sets fixed.
+
+## What three photos taught us
+
+The models disagreed on three of the 59 validation photos.
+
+| Training photos | Missed cracks | False alarms | Macro F1 |
+|----------------:|--------------:|-------------:|---------:|
+| 274             | 1             | 0            | 0.982    |
+| 490             | 0             | 2            | 0.963    |
+
+The extra photos helped the model catch a crack near the top edge of a white phone. But the model flagged two intact screens. One showed floral wallpaper. The other had a textured background with sharp borders between light and dark.
+
+We chose the model trained on 274 photos because it scored higher on macro F1, which gives both classes equal weight. On our [previously used test set](https://github.com/jackwu-beep/AC215_OtherCandidate/blob/main/docs/vision_expansion_evaluation.md), it classified **56 of 58 photos correctly (96.55%)**. It caught all 36 cracked screens and flagged two intact ones. One false alarm involved a reflection.
+
+## How the system recovers and ships updates
+
+The Streamlit interface sends each request to FastAPI. Background workers search eBay, retrieve guidance through Qdrant and save progress in PostgreSQL. A separate service runs the crack detector. If a worker stops, another can resume the investigation. When we paused the photo service, the app kept the recommendations and let the buyer retry after recovery.
+
+Every pull request triggers training and tests in [GitHub Actions](https://github.com/jackwu-beep/AC215_OtherCandidate/blob/main/.github/workflows/pr-checks.yml). We require at least 0.95 validation macro F1, 95% crack recall and predictions on at least 95% of images. A [browser test](https://github.com/jackwu-beep/AC215_OtherCandidate/blob/main/test/e2e/test_user_flow.py) uploads a photo, restarts the services and checks that the exact file survives. On `main`, the pipeline [deploys the tested Docker images](https://github.com/jackwu-beep/AC215_OtherCandidate/blob/main/docs/ms5-validation.md) to Google Kubernetes Engine.
+
+## What would settle the decision?
+
+[Watch the walkthrough](https://drive.google.com/file/d/1CqpsmuEWNZjy10eERA6-qXw2f6TCsMm2/view?usp=sharing) to see the battery comparison, an eBay search and two screen checks.
+
+For the $185 phone, we’d send this request.
+
+> Could you photograph the glass from another angle with the screen off? Could you also send a Battery Health screenshot showing Maximum Capacity on this phone?
+
+Say the line disappears when the seller tilts the phone. Then the screenshot arrives. It reads 87%.
+
+We’d pass. We went in worried about the glass. The battery settled it.
+
+## Acknowledgments
+
+Ogechi Chiama and Swathi Ganesan published the [original dataset and training photo](https://figshare.com/articles/dataset/Data_Set_Smartphone_Screen_Damage_Detection_zip/29108471/1). [Virtual i Technologies](https://universe.roboflow.com/virtual-i-technologies-ghedr/crack-detection-white-version/dataset/1) and [detection](https://universe.roboflow.com/detection-bc2gz/cracked-screen-vvrtv/dataset/1) provided additional training images. All three datasets use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
