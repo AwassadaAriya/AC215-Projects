@@ -21,7 +21,7 @@ other-links:
     href: https://github.com/Poisson-FishApp/AC215_Poisson
   - text: "Demo video"
     icon: play-btn
-    href: YOUR-DEMO-VIDEO-URL
+    href: https://drive.google.com/file/d/1Mv486w5XGMus8Xc2ecGb5rfumC0c4lZY/view?usp=drive_link
 ---
 
 ## Problem
