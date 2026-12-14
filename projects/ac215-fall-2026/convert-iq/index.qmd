@@ -1,7 +1,7 @@
 ---
 title: "ConverterIQ"
 subtitle: "Finding and explaining faults in power converters"
-description: "ConverterIQ reads a short current recording from a power converter, names the most likely fault and explains what to check first."
+description: "ConverterIQ reads a short current recording from a power converter, identifies the most likely fault category and explains what to check first."
 author:
   - name: Ching Chiu
   - name: Wenwen Yi
