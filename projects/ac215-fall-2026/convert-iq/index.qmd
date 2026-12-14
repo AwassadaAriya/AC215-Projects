@@ -66,7 +66,7 @@ An engineer uploads a recording of 29 cycles, a little over half a second of cur
 
 ![ConverterIQ replays a recording. The waves turn irregular at cycle 19, and the timeline changes from green to red.](app-fault.png){fig-alt="Screenshot of ConverterIQ: three smooth current waves become irregular at cycle 19 of 29. Below them, a timeline changes from green healthy cycles to red fault cycles."}
 
-A name alone does not say what to do next, so the engineer asks the assistant. It suggests confirming which phase has lost its current, then checking the line fuse and the contactor.
+Knowing the fault’s name is not enough to fix it, so the engineer asks the assistant. It suggests finding which of the three connections has lost its current, then inspecting the fuse and the contactor (a heavy-duty switch) on that line.
 
 ![The assistant explains the fault, names its source and suggests what to inspect first.](app-assistant.png){fig-alt="Screenshot of the ConverterIQ assistant explaining a grid phase disconnection, with the source file named after each claim and a list of what to inspect first."}
 
