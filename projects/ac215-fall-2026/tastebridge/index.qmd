@@ -1,7 +1,7 @@
 ---
 title: "TasteBridge"
 subtitle: "A book recommender for two friends"
-description: "Two friends want to read the same book but rarely agree on what to pick. TasteBridge turns five favorites from each reader into a shortlist they can choose from together."
+description: "Two friends want to read the same book, but their favorites barely overlap. With TasteBridge they each pick five books they’ve loved and compare one shared shortlist."
 author:
   - name: Jenny Zhu
   - name: Anhad Ahluwalia
@@ -18,100 +18,291 @@ other-links:
   - text: Demo video
     icon: play-btn
     href: https://drive.google.com/file/d/1FuHPrje6llH0lHC9FmnXhxf6NsgqrP-W/view?usp=drivesdk
+anchor-sections: false
+resources: [approved-logo.png, walkthrough-poster.webp, walkthrough.en.vtt, project-demo.en.vtt]
 ---
 
+```{=html}
+<link rel="stylesheet" href="tastebridge.css">
+```
+
+::::: {#tb-story .tb-story}
+
+```{=html}
+<header class="top"><a aria-label="TasteBridge" class="wordmark approved-wordmark" href="#tb-story"><svg aria-hidden="true" height="41" viewBox="279 105 560 103" width="222"><image height="760" href="approved-logo.png" width="1200"/></svg></a><nav aria-label="Project links"><a href="https://github.com/cathyliu0510/AC215_TasteBridge">Code on GitHub</a></nav>
+</header>
+```
+
+[Open the interactive demo](https://tastebridge-playable-review.landenini.chatgpt.site/){.btn .btn-primary .rounded-pill .px-4 .py-2 .fw-semibold}
+
+:::: {.essay}
+
+```{=html}
+<h2 class="tb-headline">What should we read together?</h2>
+```
+
+::: {.story-copy .lead data-copy="0"}
 You love Agatha Christie’s mysteries. Your friend prefers Tolkien’s fantasy novels. You swap recommendations, but each list still reflects just one person’s taste.
+:::
 
+::: {.story-copy .how-it-works data-copy="1"}
 In TasteBridge, you each pick five favorites. The app suggests five books based on both lists, and you vote together.
-
-Two book club members can draw up a shortlist for the whole group. A long-distance couple can share a screen on a call, choose a book and read at their own pace.
-
-::: {#contents .my-4 role="navigation" aria-label="Article contents"}
-**On this page**
-
-[Choose a book](#choose){.btn .btn-outline-primary .rounded-pill .mb-2 .me-1 .px-3 .py-2}
-[Compare rankings](#rank){.btn .btn-outline-primary .rounded-pill .mb-2 .me-1 .px-3 .py-2}
-[Taste Galaxy](#galaxy){.btn .btn-outline-primary .rounded-pill .mb-2 .me-1 .px-3 .py-2}
-[Test results](#results){.btn .btn-outline-primary .rounded-pill .mb-2 .me-1 .px-3 .py-2}
-[Google Cloud](#deployment){.btn .btn-outline-primary .rounded-pill .mb-2 .me-1 .px-3 .py-2}
 :::
 
-## How two friends choose a book {#choose}
-
-**Share one screen in the [public app](http://34.28.165.5/a/?api=1).** Take turns adding favorites, then select **Find our shared reads**. You can vote yes, pass or leave a book undecided. **Undo** reverses the last vote and keeps the other reader’s answer.
-
-In the [1:34 walkthrough](https://tastebridge-playable-review.landenini.chatgpt.site/#walkthrough), five Christie mysteries and five Tolkien books lead to Umberto Eco’s *The Name of the Rose*. The book card shows three tags it shares with Christie’s *The Mysterious Affair at Styles* (mystery, crime and classics) and one with Tolkien’s *The Silmarillion* (classics).
-
-**Your friend votes yes on *The Name of the Rose*. How would you vote?**
-
-::: {.panel-tabset}
-
-### Interested
-
-Both friends tap **Interested**, then select **Choose this book together**. Their choice survives a refresh.
-
-### Pass
-
-It takes two yes votes to make a match. Keep looking or use **Undo** to change your vote.
-
-### Not sure
-
-Your friend has voted yes. You leave the book undecided.
-
+::: {.reading-uses data-copy="2" aria-label="Ways to read together"}
+- **Two book club members** can draw up a shortlist for the whole group.
+- **A long-distance couple** can share a screen on a call, choose a book and read at their own pace.
 :::
 
-[Try both readers’ turns in one tab](https://tastebridge-playable-review.landenini.chatgpt.site/#try-demo).
+```{=html}
+<p class="edition byline">Jenny Zhu, Anhad Ahluwalia, Cathy Liu, Nikhil Babani, YiTong Li</p>
+```
 
-**Testing invitations on separate screens.** In the [six-minute demo](https://drive.google.com/file/d/1FuHPrje6llH0lHC9FmnXhxf6NsgqrP-W/view?usp=drivesdk), we used two browsers on one computer. One reader copied an invitation link, saved five favorites and closed the tab. The other opened the link later and added five more. Only *Tigana* got two yes votes. Both votes were still there after a refresh.
+```{=html}
+<nav aria-label="Watch or try TasteBridge" class="demo-actions"><a class="start-play" href="#walkthrough">Watch the 1:34 walkthrough</a><a href="#try-demo">Take both readers’ turns</a><a href="#try">Six-minute demo</a></nav>
+```
 
-## How TasteBridge ranks books {#rank}
+```{=html}
+<nav aria-labelledby="toc-title" class="essay-toc" id="contents"><p id="toc-title" tabindex="-1">On this page</p>
+<ol><li><a href="#pick"><strong>How two friends choose a book</strong><span>Take turns adding favorites and voting</span></a></li><li><a href="#ranking"><strong>How TasteBridge ranks books</strong><span>Switch the rule to change the top pick</span></a></li><li><a href="#galaxy"><strong>How to read the Taste Galaxy map</strong><span>Find both readers’ books among the stars</span></a></li><li><a href="#results"><strong>What share of hidden favorites did each method find?</strong><span>Compare six methods and two ranking rules</span></a></li><li><a href="#technical-notes"><strong>How we run TasteBridge on Google Cloud</strong><span>Follow a release and a scaling test</span></a></li><li><a href="#try"><strong>Watch the six-minute demo</strong><span>See the app, the model and the tests</span></a></li></ol>
+</nav>
+```
 
+## []{#choose}How two friends choose a book {#pick}
+
+```{=html}
+<div class="mode-grid">
+<article class="mode-card" data-copy="3"><h3>Share one screen in the <a href="http://34.28.165.5/a/?api=1">public app</a>.</h3><p> Take turns adding favorites, then select <strong>Find our shared reads</strong>. You can vote yes, pass or leave a book undecided. <strong>Undo</strong> reverses the last vote and keeps the other reader’s answer.</p><a class="go" data-control="true" href="http://34.28.165.5/a/?api=1">Open the shared screen</a></article>
+<article class="mode-card" data-copy="6"><h3>Testing invitations on separate screens.</h3><p> In the <a href="https://drive.google.com/file/d/1FuHPrje6llH0lHC9FmnXhxf6NsgqrP-W/view?usp=drivesdk">six-minute demo</a>, we used two browsers on one computer. One reader copied an invitation link, saved five favorites and closed the tab. The other opened the link later and added five more. Only <em>Tigana</em> got two yes votes. Both votes were still there after a refresh.</p><a class="go" data-control="true" href="#try">Watch the invitation test</a></article>
+</div>
+```
+
+```{=html}
+<figure aria-label="The same three steps in either mode" class="logic flow-reveal">
+<figcaption><strong>Same steps, either way</strong></figcaption>
+<ol class="journey logic-nodes"><li><span aria-hidden="true" class="step-num">1</span><div><strong>Pick five each</strong><span>Reader A + Reader B</span></div></li><li><span aria-hidden="true" class="step-num">2</span><div><strong>Get five suggestions</strong><span>One shared shortlist</span></div></li><li><span aria-hidden="true" class="step-num">3</span><div><strong>Both readers vote yes</strong><span>Both on the same book</span></div></li></ol>
+</figure>
+```
+
+::: {.story-copy data-copy="4"}
+In the [1:34 walkthrough](#walkthrough), five Christie mysteries and five Tolkien books lead to Umberto Eco’s *The Name of the Rose*. The book card shows three tags it shares with Christie’s *The Mysterious Affair at Styles* (mystery, crime and classics) and one with Tolkien’s *The Silmarillion* (classics).
+:::
+
+::: {.story-copy data-copy="5"}
+Both friends tap **Interested**, then select **Choose this book together**. Their choice survives a refresh. [Try both readers’ turns in one tab](#try-demo).
+:::
+
+```{=html}
+<section aria-labelledby="play-title" class="playable" id="try-demo">
+<header class="play-intro"><h2 id="play-title">Try both readers’ turns</h2><p>Replay the walkthrough’s ALS example in one tab. Add the two sample shelves, then vote for each friend.</p></header>
+<details class="blog-disclosure short-walkthrough" id="walkthrough">
+<summary>Watch the one-screen walkthrough (1:34)</summary>
+<figure>
+<video aria-label="One-screen walkthrough" class="demo-player" controls="" height="720" playsinline="" poster="walkthrough-poster.webp" preload="none" width="1280">
+<source src="https://tastebridge-playable-review.landenini.chatgpt.site/assets/walkthrough.mp4" type="video/mp4"/>
+<track kind="captions" label="English" src="walkthrough.en.vtt" srclang="en"/>
+</video>
+<figcaption>Two readers vote on Eco’s novel. At 1:15, the film moves to a different pair’s shelves in Taste Galaxy. <a href="https://tastebridge-playable-review.landenini.chatgpt.site/assets/walkthrough.mp4">Open the walkthrough video</a></figcaption>
+</figure>
+</details>
+<div id="playable">
+<div aria-label="Choose a demo mode" class="play-modes" role="group"><button aria-pressed="true" data-play-mode="screen" type="button">One screen</button><button aria-pressed="false" data-play-mode="invite" type="button">Simulate an invitation</button></div>
+<p aria-live="polite" id="play-mode-explanation"></p>
+<p aria-live="polite" id="play-progress" role="status"></p>
+<div data-step="a"><h3 tabindex="-1">Reader A: Mystery shelf</h3><ul class="play-books" data-books="a"></ul><button class="play-primary" data-act="a" type="button">Use Reader A’s five books</button></div>
+<div data-step="b" hidden=""><h3 tabindex="-1">Reader B: Fantasy shelf</h3><p id="play-handoff"></p><ul class="play-books" data-books="b"></ul><button class="play-primary" data-act="b" type="button">Use Reader B’s five books</button></div>
+<div data-step="review" hidden=""><h3 tabindex="-1">Your shared suggestion: <em>The Name of the Rose</em></h3><dl class="play-reasons"><div><dt>Reader A</dt><dd>Mystery, crime, classics</dd></div><div><dt>Reader B</dt><dd>Classics</dd></div></dl><button class="play-primary" data-act="start-vote" type="button">Vote on this book</button></div>
+<div data-step="vote-a" hidden=""><h3 tabindex="-1">Reader A: Would you read it?</h3><div class="play-actions"><button class="play-primary" data-act="vote-a" data-value="yes" type="button">Yes</button><button data-act="vote-a" data-value="pass" type="button">Pass</button></div></div>
+<div data-step="vote-b" hidden=""><h3 tabindex="-1">Reader B: Would you read it?</h3><div class="play-actions"><button class="play-primary" data-act="vote-b" data-value="yes" type="button">Yes</button><button data-act="vote-b" data-value="pass" type="button">Pass</button></div></div>
+<div data-step="outcome" hidden=""><h3 id="play-result-title" tabindex="-1"></h3><p id="play-result-copy"></p><div class="play-actions"><button data-act="reset" type="button">Start over</button><a href="#ranking">Try changing the ranking rule</a></div></div>
+</div>
+<noscript><p>Turn on JavaScript to add the shelves and cast both votes.</p></noscript>
+</section>
+```
+
+```{=html}
+<details class="blog-disclosure vote-demo" id="vote-demo">
+<summary><span>Vote on <em>The Name of the Rose</em> and try Undo</span></summary>
+<div class="disclosure-body">
+<p class="lab-intro">Choose <b>Interested</b> for Reader A, then Reader B, to see what a match looks like. Select a vote again to clear it.</p>
+<div class="ballot-grid">
+<fieldset class="ballot-reader shelf-a"><legend>Reader A</legend><div><button aria-pressed="false" data-vote="yes" data-voter="a" disabled="" type="button">Interested</button><button aria-pressed="false" data-vote="pass" data-voter="a" disabled="" type="button">Not interested</button><button aria-pressed="false" data-vote="unsure" data-voter="a" disabled="" type="button">Not sure</button></div></fieldset>
+<fieldset class="ballot-reader shelf-b"><legend>Reader B</legend><div><button aria-pressed="false" data-vote="yes" data-voter="b" disabled="" type="button">Interested</button><button aria-pressed="false" data-vote="pass" data-voter="b" disabled="" type="button">Not interested</button><button aria-pressed="false" data-vote="unsure" data-voter="b" disabled="" type="button">Not sure</button></div></fieldset>
+</div>
+<div class="ballot-feedback"><output aria-atomic="true" aria-live="polite" id="vote-status">Reader A’s turn</output><button disabled="" id="vote-undo" type="button">Undo last vote</button></div>
+<noscript><p>After both readers vote, two yes votes let them choose the book. A pass moves to the next book.</p>
+</noscript>
+</div></details>
+```
+
+## []{#rank}How TasteBridge ranks books {#ranking}
+
+::: {.story-copy data-copy="7"}
 We grouped editions of the same book in the fantasy and mystery collections of the [Goodreads Book Graph](https://cseweb.ucsd.edu/~jmcauley/datasets/goodreads.html). Our data covered 5,000 books and 499,915 interactions from 9,896 readers.
-
-The walkthrough shows our earlier model, **alternating least squares (ALS)**. It learned book profiles from ratings. We averaged the profiles of your five favorites to represent your taste.
-
-The public app now uses a [**two-tower model**](https://github.com/cathyliu0510/AC215_TasteBridge/blob/962d324e26645ce1f06f759e52495c5417a08e4b/src/models/twotower/twotower/model.py). One tower builds book profiles from descriptions, genres and past readers’ choices. The other picks out different interests in your five favorites. Each book gets a score for each reader, with closer matches carrying more weight.
-
-**Which book ranks higher for our Christie and Tolkien readers?**
-
-::: {.panel-tabset}
-
-### Balanced
-
-*The Name of the Rose* ranks ahead of *Death on the Nile*. By default, **Balance both readers** ranks each book by the lower of its two scores.
-
-### Average
-
-**Highest average match** lets a strong match for one reader offset a weaker one for the other. In our ALS example, switching to the average moves *Death on the Nile* ahead of *The Name of the Rose*.
-
 :::
 
-With the same ten favorites, the new model ranked *Harry Potter and the Sorcerer’s Stone* first under both rules.
+::: {.story-copy data-copy="8"}
+The walkthrough shows our earlier model, [**alternating least squares (ALS)**](https://yifanhu.net/PUB/cf.pdf). It learned book profiles from ratings. We averaged the profiles of your five favorites to represent your taste.
+:::
+
+```{=html}
+<figure aria-labelledby="bridge-figure-title" class="bridge-example interactive-figure" data-explorer="bridge" data-view="both">
+<figcaption class="explorer-head"><strong id="bridge-figure-title">One book, two reasons in the walkthrough</strong><span class="explorer-instruction">Select <b>Reader A</b> or <b>Reader B</b> below to trace one shelf’s connection. Select <b>The Name of the Rose</b> to see both.</span></figcaption>
+<div aria-label="Pick a reader’s shelf" class="shelf-pair" role="group">
+<button aria-controls="bridge-reading" aria-pressed="false" class="shelf-match shelf-a" data-view-button="a" type="button"><span>Reader A: 3 shared tags</span><strong>The Mysterious Affair at Styles</strong><span class="tags"><span>Mystery</span><span>Crime</span><span>Classics</span></span></button>
+<button aria-controls="bridge-reading" aria-pressed="false" class="shelf-match shelf-b" data-view-button="b" type="button"><span>Reader B: 1 shared tag</span><strong>The Silmarillion</strong><span class="tags"><span>Classics</span></span></button>
+</div>
+<svg aria-hidden="true" class="bridge-lines" preserveAspectRatio="none" viewBox="0 0 600 72"><path class="line-a" d="M135 0C135 34 279 32 286 72M150 0C150 35 288 31 293 72M165 0C165 36 297 30 300 72"></path><path class="line-b" d="M450 0C450 42 309 28 308 72"></path></svg>
+<button aria-controls="bridge-reading" aria-pressed="true" class="bridge-pick" data-view-button="both" type="button"><img alt="" height="38" src="tastebridge-mark.svg" width="38"/><span><span>Top shared suggestion: Show both shelves</span><strong>The Name of the Rose</strong></span></button>
+<p aria-live="polite" class="explorer-note" id="bridge-reading">Eco’s novel shares three tags with the Christie book and one with the Tolkien book.</p>
+</figure>
+```
+
+::: {.story-copy data-copy="21"}
+The public app now uses a [**two-tower model**](https://github.com/cathyliu0510/AC215_TasteBridge/blob/962d324e26645ce1f06f759e52495c5417a08e4b/src/models/twotower/twotower/model.py). One tower builds book profiles from descriptions, genres and past readers’ choices. The other picks out different interests in your five favorites. Each book gets a score for each reader, with closer matches carrying more weight.
+:::
+
+::: {.story-copy data-copy="9"}
+By default, **Balance both readers** ranks each book by the lower of its two scores. **Highest average match** lets a strong match for one reader offset a weaker one for the other. In our ALS example, switching to the average moves *Death on the Nile* ahead of *The Name of the Rose*. With the same ten favorites, the new model ranked *Harry Potter and the Sorcerer’s Stone* first under both rules.
+:::
+
+```{=html}
+<div class="ranking-stage"><fieldset class="ranking-example">
+<legend>Try both ranking settings</legend><p class="click-guide">Switch the ranking rule to compare the earlier model with the same shelves in the public app.</p>
+<input checked="" id="rank-balance" name="rank-mode" type="radio"/><label for="rank-balance">Balance both readers</label>
+<input id="rank-average" name="rank-mode" type="radio"/><label for="rank-average">Highest average match</label>
+<div class="rank-example rank-balance"><p>Use the <strong>lower</strong> match score. A poor fit for either reader moves the book down.</p>
+<div><span>Earlier ALS model · Top pick</span><strong>The Name of the Rose</strong></div><div class="current-replay"><span>Public app · Two-tower model · December 13</span><ol><li>Harry Potter and the Sorcerer’s Stone</li><li>The Da Vinci Code</li><li>Angels &amp; Demons</li><li>The Name of the Rose</li><li>Dracula</li></ol></div></div>
+<div class="rank-example rank-average"><p>Take the <strong>average</strong>. A strong match for one reader can lift the book.</p>
+<div><span>Earlier ALS model · Top pick</span><strong>Death on the Nile</strong></div><div class="current-replay"><span>Public app · Two-tower model · December 13</span><ol><li>Harry Potter and the Sorcerer’s Stone</li><li>Angels &amp; Demons</li><li>The Da Vinci Code</li><li>A Study in Scarlet</li><li>The Girl with the Dragon Tattoo</li></ol></div></div>
+<p aria-live="polite" class="visually-hidden" id="ranking-change" role="status"></p>
+</fieldset>
+</div>
+```
 
 ## How to read the Taste Galaxy map {#galaxy}
 
+::: {.story-copy data-copy="10"}
 Select **Explore the Galaxy map** from the shortlist. Blue dots mark your favorites, coral dots mark your friend’s, and numbers 1 through 5 show the recommendations in order. Tap a number to see the closest match on each shelf.
+:::
 
-The 1:34 walkthrough switches to two fantasy readers for the map. Their first suggestion, *The Dragonbone Chair*, connects to *The Tombs of Atuan* and *Ship of Magic*. Mapping book profiles in two dimensions makes distances between dots approximate.
+::: {.story-copy data-copy="11"}
+The 1:34 walkthrough switches to two fantasy readers for the map. Their first suggestion, *The Dragonbone Chair*, connects to *The Tombs of Atuan* and *Ship of Magic*. [Mapping book profiles](https://arxiv.org/abs/1802.03426) in two dimensions makes distances between dots approximate.
+:::
 
-![The gold 1 marks the first suggestion for two fantasy readers.](galaxy.webp){fig-alt="Blue and coral points represent the two shelves. The Dragonbone Chair ranks first, with The Tombs of Atuan and Ship of Magic shown as its two reference books."}
+```{=html}
+<figure aria-labelledby="galaxy-figure-title" class="galaxy-explorer interactive-figure" data-explorer="galaxy" data-view="pick">
+<figcaption class="explorer-head"><strong id="galaxy-figure-title">The Dragonbone Chair on the map</strong><span class="explorer-instruction">Select <b>Reader A</b>, <b>Reader B</b>, or <b>Shared pick</b> below. The outlined point moves to the book you chose.</span></figcaption>
+<div aria-label="Choose a map highlight" class="galaxy-controls" role="group">
+<button aria-controls="galaxy-reading" aria-pressed="false" data-view-button="a" type="button"><span aria-hidden="true" class="key-dot key-a"></span>Reader A</button>
+<button aria-controls="galaxy-reading" aria-pressed="false" data-view-button="b" type="button"><span aria-hidden="true" class="key-dot key-b"></span>Reader B</button>
+<button aria-controls="galaxy-reading" aria-pressed="true" data-view-button="pick" type="button"><span aria-hidden="true" class="key-dot key-pick"></span>Shared pick</button>
+</div>
+<div class="galaxy-screen">
+```
+
+![](galaxy.webp){fig-alt="Blue and coral points represent the two shelves. The Dragonbone Chair ranks first, with The Tombs of Atuan and Ship of Magic shown as its two reference books." width="1320" height="729" .no-lightbox}
+
+```{=html}
+
+<span aria-hidden="true" class="galaxy-ring"></span></div>
+<p aria-live="polite" class="explorer-note" id="galaxy-reading">The Dragonbone Chair came first on this pair’s shortlist.</p>
+<div class="galaxy-static-key"><ul aria-label="Taste Galaxy legend" class="map-key"><li class="reader-a"><svg aria-hidden="true" class="ico" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="24"><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v13"></path></svg><div><strong>Reader A’s favorite</strong><br/><em>The Tombs of Atuan</em></div></li><li class="reader-b"><svg aria-hidden="true" class="ico" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="24"><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v13"></path></svg><div><strong>Reader B’s favorite</strong><br/><em>Ship of Magic</em></div></li><li class="both"><svg aria-hidden="true" class="ico" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="24"><path d="M12 2v20M2 12h20m-17-7 14 14M19 5 5 19"></path></svg><div><strong>Top shared suggestion</strong><br/><em>The Dragonbone Chair</em></div></li></ul></div><figcaption>The gold numbers show the recommendation order.</figcaption></figure>
+```
 
 ## What share of hidden favorites did each method find? {#results}
 
+::: {.story-copy data-copy="13"}
 We formed 300 simulated pairs from readers we left out of training. We showed each method five favorites per reader and hid the rest. Each method suggested ten books per pair. We measured the share of each reader’s hidden favorites it found.
+:::
 
-If a method found 30% of one reader’s hidden favorites and 10% of the other’s, the pair scored 10%. We averaged that lower percentage across all 300 pairs.
+```{=html}
+<ul aria-label="How the comparison worked" class="test-setup"><li><svg aria-hidden="true" class="ico" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="24"><circle cx="8" cy="7" r="3"></circle><circle cx="17" cy="8" r="2.5"></circle><path d="M2 20v-2a6 6 0 0 1 12 0v2m3-6a4 4 0 0 1 5 4v2"></path></svg><div><strong>300 reader pairs</strong><br/>Half similar, half different</div></li><li><svg aria-hidden="true" class="ico" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="24"><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v13"></path></svg><div><strong>Five favorites per person</strong><br/>Other favorites held back</div></li><li><svg aria-hidden="true" class="ico" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg><div><strong>Ten suggestions per pair</strong><br/>Score the lower share found</div></li></ul>
+```
 
+```{=html}
+<figure aria-labelledby="chart-title" class="results-chart"><div class="chart-header"><svg aria-hidden="true" class="ico" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="24"><path d="M4 20h16M7 16V9m5 7V5m5 11v-4"></path></svg><div><h3 id="chart-title">Hidden favorites recovered</h3>
+<p>Average of the lower recovery rate in each pair. <strong></strong></p>
+</div></div>
+<div class="score-guide"><p><strong>How to read the score</strong></p>
+<div aria-label="Example: lower of 30 and 10 percent is 10 percent" class="pair-logic flow-reveal">
+<div class="pair-input"><span>Reader A</span><strong>30%</strong><span aria-hidden="true" class="mini-meter"><i style="--meter:30%"></i></span></div>
+<div class="pair-input"><span>Reader B</span><strong>10%</strong><span aria-hidden="true" class="mini-meter"><i style="--meter:10%"></i></span></div>
+<div class="pair-result"><span>Use the lower rate</span><strong>10%</strong><small>Pair score</small></div></div>
+<p data-copy="14">If a method found 30% of one reader’s hidden favorites and 10% of the other’s, the pair scored 10%. We averaged that lower percentage across all 300 pairs.</p>
+</div><ul aria-label="Highest average match results" class="bar-list">
+<li class="baseline"><span>Most popular books</span><strong>3.8%</strong><div aria-hidden="true" class="bar"><i style="--length:47.50%"></i></div></li>
+<li class=""><span>ALS (earlier settings)</span><strong>4.3%</strong><div aria-hidden="true" class="bar"><i style="--length:53.75%"></i></div></li>
+<li class=""><span>Refined ALS</span><strong>5.9%</strong><div aria-hidden="true" class="bar"><i style="--length:73.75%"></i></div></li>
+<li class=""><span>Books liked together</span><strong>7.1%</strong><div aria-hidden="true" class="bar"><i style="--length:88.75%"></i></div></li>
+<li class=""><span>Books liked together + ALS</span><strong>7.4%</strong><div aria-hidden="true" class="bar"><i style="--length:92.50%"></i></div></li>
+<li class="served"><span>Two-tower (public app)</span><strong>6.2%</strong><div aria-hidden="true" class="bar"><i style="--length:77.50%"></i></div></li>
+</ul><div aria-hidden="true" class="bar-scale"><span>0%</span><span>2%</span><span>4%</span><span>6%</span><span>8%</span></div><figcaption>The bars show results for the highest average match. <a href="https://github.com/cathyliu0510/AC215_TasteBridge/blob/d5a138a3f3e525405c5f5e54650db77f9b7742d1/docs/ms5/model-validation.md#results-against-the-gate">See the evaluation results</a>.</figcaption></figure>
+```
+
+::: {.story-copy data-copy="15"}
 In November, we retrained ALS for this test using the earlier app’s settings. The default balanced ranking recovered **2.4%** of hidden favorites, below the **3.8%** for simply picking popular books. Ranking by average match raised the ALS result to **4.3%**.
+:::
 
+::: {.story-copy data-copy="16"}
 The [two-tower model recovered 4.7%](https://github.com/cathyliu0510/AC215_TasteBridge/blob/962d324e26645ce1f06f759e52495c5417a08e4b/docs/ms5/twotower/acceptance-gke.json) with balanced ranking and 6.2% with average ranking.
+:::
 
+::: {.story-copy data-copy="17"}
 Under average ranking, recommending books that people liked together scored 7.1%. Combining that method with ALS scored 7.4%, an [inconclusive difference](https://github.com/cathyliu0510/AC215_TasteBridge/blob/d5a138a3f3e525405c5f5e54650db77f9b7742d1/docs/ms3/hybrid/README.md#goodreads-run).
+:::
 
-![Average share of hidden favorites recovered for the reader with the lower score in each pair.](evaluation.svg){fig-alt="Balanced and highest-average results respectively: popularity 3.8% and 3.8%; ALS refitted with the earlier settings 2.4% and 4.3%; refined ALS 2.7% and 5.9%; books liked together 4.2% and 7.1%; combined 3.8% and 7.4%; public two-tower model 4.7% and 6.2%."}
+```{=html}
+<details class="blog-disclosure results-table" id="results-table">
+<summary><span>Compare both ranking settings</span></summary>
+<div class="disclosure-body"><div class="table-frame">
+<table><caption>We averaged the lower of the two readers’ recovery rates across 300 pairs.</caption>
+<thead><tr><th scope="col">Method</th><th scope="col">Balance both<br/><span>App default</span></th><th scope="col">Highest average</th></tr></thead><tbody>
+<tr class=""><th scope="row">Most popular books</th><td>3.8%</td><td>3.8%</td></tr>
+<tr class=""><th scope="row">ALS (earlier settings)</th><td>2.4%</td><td>4.3%</td></tr>
+<tr class=""><th scope="row">Refined ALS</th><td>2.7%</td><td>5.9%</td></tr>
+<tr class=""><th scope="row">Books liked together</th><td>4.2%</td><td>7.1%</td></tr>
+<tr class=""><th scope="row">Books liked together + ALS</th><td>3.8%</td><td>7.4%</td></tr>
+<tr class="served-row"><th scope="row">Two-tower (public app)</th><td>4.7%</td><td>6.2%</td></tr>
+</tbody></table>
+</div>
+<p class="table-note">The popularity list ignores both shelves, so it scores 3.8% under either rule.</p>
+</div>
+</details>
+```
 
-## How we run TasteBridge on Google Cloud {#deployment}
+## []{#deployment}How we run TasteBridge on Google Cloud {#technical-notes}
 
+::: {.story-copy data-copy="19"}
 GitHub Actions tests the app and deploys it to [Kubernetes](https://github.com/cathyliu0510/AC215_TasteBridge/blob/962d324e26645ce1f06f759e52495c5417a08e4b/deploy/kubernetes/README.md) on Google Cloud. On December 6, we [scaled the recommendation service from one copy to three](https://github.com/cathyliu0510/AC215_TasteBridge/blob/df2212ade0404f5e1224e62ded24da8579792536/docs/ms5/kubernetes/scaling-record.txt), then set the target back to one. At both sizes, the service reported the same ALS model and 5,000 books.
+:::
 
+::: {.story-copy data-copy="20"}
 Our [training pipeline](https://github.com/cathyliu0510/AC215_TasteBridge/blob/d5a138a3f3e525405c5f5e54650db77f9b7742d1/docs/ms5/model-validation.md) saved the two-tower model to cloud storage after it cleared the 4.2% threshold for balanced ranking. On December 13, we [switched the public app to that model](https://github.com/cathyliu0510/AC215_TasteBridge/actions/runs/49169721865).
+:::
+
+## Watch the six-minute demo {#try}
+
+```{=html}
+<section aria-labelledby="try" class="demo-section" id="demo">
+<figure>
+<video aria-label="TasteBridge project demo, six minutes" class="demo-player" controls="" height="720" playsinline="" poster="cover.jpg" preload="none" width="1280">
+<source src="https://tastebridge-playable-review.landenini.chatgpt.site/assets/project-demo.mp4" type="video/mp4"/>
+<track kind="captions" label="English" src="project-demo.en.vtt" srclang="en"/>
+</video>
+<figcaption><a href="https://drive.google.com/file/d/1FuHPrje6llH0lHC9FmnXhxf6NsgqrP-W/view?usp=drivesdk">Watch the full demo on Google Drive</a></figcaption>
+</figure>
+</section>
+```
+
+```{=html}
+<nav class="back-to-contents"><a href="#toc-title">Back to contents ↑</a></nav>
+```
+
+::::
+
+:::::
+
+```{=html}
+<script src="tastebridge.js" defer></script>
+```
