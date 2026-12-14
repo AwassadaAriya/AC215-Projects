@@ -38,7 +38,7 @@ ConverterIQ speeds up that first step. It turns a short recording of the current
 
 We kept each recording in only one group, training, validation or testing, so the model is tested on recordings it has never seen. The data is versioned with DVC.
 
-Our model is a small neural network, a 1D CNN, that learns directly from the waves. Most cycles are healthy, so we gave rare faults extra weight during training. The app groups the model’s 48 conditions into eight categories that an engineer can act on. An assistant then searches our reference documents, and Gemini writes an explanation that names its sources.
+Our model is a small neural network, a 1D CNN, that learns directly from the waves. Most cycles are healthy, so we gave rare faults extra weight during training. The app groups the model’s 48 conditions into eight categories that an engineer can act on. The app also has an assistant that explains the result. It uses ChromaDB, a searchable database, to find the most relevant passages in our reference documents. Gemini, Google’s large language model (LLM), then uses those passages to write an explanation that names its sources.
 
 One idea did not work. We expected the model’s confidence to drop when a recording was bad. But when we removed one of the three phases, low confidence flagged only about 3% of the cycles. A different measure, called an energy score, flagged 24% to 76%, depending on the phase. ConverterIQ now uses it to warn about unusual input.
 
