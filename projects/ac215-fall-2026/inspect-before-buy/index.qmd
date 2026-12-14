@@ -5,14 +5,19 @@ description: "A seller’s screenshot can show the right number for the wrong ph
 author:
   - name: Zhuolun Wu
     github: jackwu-beep
+    linkedin: zhuolun-wu-aa90a4247
   - name: Yifan Xu
     github: yifanxu322
+    linkedin: yifanxu-tiffany
   - name: Yanle Lyu
     github: LYL55555
+    linkedin: yanlelyu
   - name: Yuan Zhang
     github: alz2z
+    linkedin: yuan-zhang-0674a5267
   - name: Zheng Ma
     github: zhengma-cyber
+    linkedin: zhengma318
 categories: [Agent, RAG, Computer vision, Fine-tuning, Kubernetes]
 image: cover.jpg
 image-alt: "A phone displays 96% maximum battery capacity beside the question “Whose phone?”"
