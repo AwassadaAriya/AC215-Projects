@@ -1,0 +1,82 @@
+---
+title: "VantageX"
+subtitle: "Helps AI researchers spot rising topics and draft posts grounded in their own papers"
+description: "AI researchers increasingly promote their own work on social media, but rely on guesswork about topics and framing. VantageX shows which new models and methods are gaining attention across five platforms, then drafts posts whose facts come only from the researcher's own papers, shaped by posts that did well with their community."
+author:
+  - name: Casval Wan
+    github: Chiver
+  - name: Chloe Yu
+    github: chloeeyuu
+    linkedin: chloekefanyu
+  - name: Diwen Jiang
+    github: jiangdiw
+    linkedin: diwen-jiang-620260224
+  - name: Ruoqi Xiao
+    github: RuoqiXiao
+    linkedin: ruoqi-xiao
+  - name: Yixuan Li
+    github: FIRE-QAQ
+    linkedin: yixuan-li-2367ab2b1
+categories: [LLM, RAG, Vector search, Kubernetes, Machine Learning]
+image: cover.jpg
+image-alt: "VantageX cover: the headline 'From your research to a post that lands', the steps Research, Trends, Peers, Draft and Publish, and an example draft that cites the user's paper, over a rising trend line."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/jiangdiw/ac215_VantageX
+  - text: Demo video
+    icon: play-btn
+    href: https://youtu.be/gp1lPImAaSc
+  - text: Try VantageX
+    icon: globe
+    href: https://vantagex-web-977384219102.us-central1.run.app
+---
+
+When a paper is finished, or a new model gives you something worth saying, you open Bluesky to share it. Then comes the harder part: deciding what to say and whether anyone will care. A good post could reach future collaborators or funders, but the empty box offers few clues about where to start.
+
+## Problem Statement
+
+We built VantageX for researchers facing that empty box and for people trying to keep up with AI. Someone sharing a first paper may have no audience yet and worry about overstating the result. Someone following the field may have plenty to say but struggle to tell which new models and methods deserve attention. A general chatbot can help with wording, but it may invent details and miss what their community is discussing.
+
+## What VantageX Does
+
+VantageX gives that first post somewhere to begin. A researcher can add a paper PDF, an arXiv link, or a note, then decide which sources are publishable and which should stay internal. Only publishable material is used for drafting. For an idea that is still taking shape, the trend radar offers another starting point: models, methods, and tools gaining attention across arXiv, Hacker News, GitHub, Hugging Face, and Bluesky. It highlights names that appear in the researcher's own sources, and clicking a name shows its weekly mentions and the earliest papers and projects that used it.
+
+![The Overview page: activity summaries and this week's leading names which match the user's own sources.](fig1_overview.jpg){#fig-overview fig-alt="The VantageX Overview page: summary cards, a get-started checklist, and the trend radar with a chart and a ranked list of rising names such as Qwen3-VL and Qwen3-ASR."}
+
+Once there is an idea to work with, the app retrieves related researcher posts and shows how they performed against their authors' usual engagement. A live Bluesky search adds a view of today's discussion. Claude uses the retrieved posts as writing examples and the chosen sources for facts, producing drafts with both listed alongside them. After reviewing a draft, the researcher can edit it and publish directly to a connected Bluesky account. Saved ideas, drafts, and links to published posts remain available to revisit.
+
+## How It Works
+
+The radar starts with daily collections from the five platforms, frozen into weekly snapshots (@fig-pipelines). The first snapshot contained about 1.29 million public posts, papers, and projects covering a year.
+
+![How public trend data, researcher posts, and the user's sources feed trends and drafts.](fig2_how_it_works.png){#fig-pipelines fig-alt="Diagram of three pipelines, for trend data, researcher posts and the user's own sources, feeding the VantageX web app: trend radar, similar posts, drafts with sources, and publishing to Bluesky."}
+
+From those records, we train a model to identify names likely to remain in discussion one to three months after they emerge. It considers what kind of name it is, where it first appeared, and how far it has spread across platforms. On weeks excluded from training, 24% of its weekly top-five picks sustained attention, compared with 9% of all new names (@fig-trend-model). Simply choosing the largest spike did worse than chance: the biggest bursts were the least likely to last.
+
+![Left: mentions of two names the model flagged early. Right: how often top picks lasted.](fig3_trend_model.png){#fig-trend-model fig-alt="Line chart of weekly mentions for Qwen3-VL and Qwen3-ASR rising after the model flagged them, beside a bar chart: 24% of the model's top picks kept getting attention, against 9% of all new names."}
+
+The writing examples come from a separate collection of about 3,200 Bluesky posts by 60 AI researchers. Search retrieves posts by semantic meaning, and Claude receives those examples together with the full text of the user's publishable sources. Collectors and training jobs run on Google Cloud, the web app and trend API run on Google Kubernetes Engine, and GitHub Actions tests every change and deploys it there on each merge (@fig-architecture).
+
+![The system on Google Cloud, tested and deployed by GitHub Actions.](fig4_architecture.png){#fig-architecture fig-alt="Architecture diagram: GitHub Actions tests and deploys to Google Cloud, where daily collectors, Cloud Storage and a Vertex AI pipeline produce weekly trends, and the web app on GKE uses Cloud SQL, an ML API, a trend API, Bluesky and Claude."}
+
+## Impact
+
+In one test run, we started with a sentence about LLM judges and the MT-Bench paper. VantageX returned three drafts, each citing the paper and the researcher posts that informed its format (@fig-drafting). The author could compare ways of presenting the idea, check the claims against the paper, and see how similar posts had performed relative to the reference authors' usual engagement.
+
+For a researcher sharing a first paper, those examples offer a way into writing about their own work. And when there is no clear idea for a post yet, the radar can help them find one by highlighting emerging names in material they already have.
+
+![The Ideas and drafts page: from an idea and its sources to cited drafts.](fig5_draft.jpg){#fig-drafting fig-alt="Annotated screenshot of the Ideas and drafts page: an idea about LLM judges, source and search controls, drafts that cite the MT-Bench paper and the peer posts that shaped their format, and a sidebar with an engagement estimate, saved drafts, publishing history and recent activity."}
+
+## What We Learned
+
+- **Check the terms before collecting data**: X offers no research exception for scraping, so we moved to Bluesky, which allows it, and our shared data format made the switch easy.
+- **Keep test data out of training**: our first model looked four to eight times too good because test weeks leaked into training, so we added a 12-week gap between the two.
+- **Test against shuffled data**: some apparent gains were just chance, so a retrained model now goes live only if it clearly beats runs on shuffled dates.
+- **Simpler can be faster**: chunking and embedding papers made uploads time out, so Claude now reads the paper text directly.
+- **What's still open**: Bluesky's researcher pool is small, drafting doesn't yet learn from how published posts perform, and long PDFs get cut while scanned ones can't be read.
+
+## Acknowledgments
+
+Thanks to Pavlos Protopapas and the AC215 teaching staff, especially our teaching fellow, Javier, for guidance at every milestone. Thank you to arXiv for use of its open access interoperability, and to Hacker News, GitHub, Hugging Face and Bluesky for the public data behind our trend radar.
+
