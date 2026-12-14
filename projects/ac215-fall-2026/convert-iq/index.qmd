@@ -50,7 +50,7 @@ The web page and the prediction service run in the cloud, on Google Kubernetes E
 
 A new model has a stricter path. After training on Vertex AI, it must pass a quality gate: 50 checks against the live model, including one for each of the 48 conditions. A person then approves it before release.
 
-## Did it work?
+## Why we chose lower accuracy
 
 We compared our model with two widely used methods, a decision tree and a random forest, on cycles that none of them had seen:
 
@@ -60,7 +60,7 @@ The others win on accuracy, largely because 71.5% of all cycles are healthy. Two
 
 The quality gate also proved useful. A newly trained model scored slightly higher overall, but it missed too many cases of eight fault types. The gate rejected it, and the live model stayed.
 
-## From recording to explanation
+## What happened at cycle 19?
 
 An engineer uploads a recording of 29 cycles, a little over half a second of current. The first 18 cycles are smooth. At cycle 19, the waves collapse, and ConverterIQ reports a grid phase disconnection: at least one of the three connections to the grid is lost.
 
