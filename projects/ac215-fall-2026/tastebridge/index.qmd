@@ -24,6 +24,8 @@ You love Agatha Christie’s mysteries. Your friend prefers Tolkien’s fantasy 
 
 In TasteBridge, you each pick five favorites. The app suggests five books based on both lists, and you vote together.
 
+[Open the interactive demo](https://tastebridge-playable-review.landenini.chatgpt.site/){.btn .btn-primary .rounded-pill .px-4 .py-2 .fw-semibold}
+
 Two book club members can draw up a shortlist for the whole group. A long-distance couple can share a screen on a call, choose a book and read at their own pace.
 
 ::: {#contents .my-4 role="navigation" aria-label="Article contents"}
