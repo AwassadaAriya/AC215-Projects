@@ -56,7 +56,7 @@ We compared our model with two common baselines, a decision tree and a random fo
 
 ![Test results on 57,639 cycles, in percent. Our model is the green bar, labeled CNN.](model_comparison_chart.png){fig-alt="Bar chart of test results in percent for the decision tree, the random forest and our model. Accuracy: 86.11, 88.41 and 79.64. Balanced accuracy: 64.00, 62.28 and 73.52. Macro-F1: 64.05, 63.44 and 65.57."}
 
-The baselines win on accuracy, largely because most cycles are healthy. Balanced accuracy counts every condition equally, and there our model is clearly better. Finding rare faults is the goal, so we chose it. Some faults, especially types of harmonic distortion, are still hard to tell apart.
+The baselines win on accuracy, largely because most cycles are healthy. Two other measures count every condition equally. Our model is clearly better on balanced accuracy, which shows how many cases of each condition it finds. It is slightly better on Macro-F1, which also penalizes false alarms. Finding rare faults is the goal, so we chose it. Some faults, especially types of harmonic distortion, are still hard to tell apart.
 
 The quality gate also proved useful. A newly trained model scored slightly higher overall, but it missed too many cases of eight fault types. The gate rejected it, and the live model stayed.
 
