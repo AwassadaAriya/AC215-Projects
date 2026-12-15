@@ -22,7 +22,7 @@ other-links:
     href: https://github.com/lennardpische/ac215_bricks
   - text: Demo video
     icon: play-btn
-    href: https://drive.google.com/file/d/1jKoewFtsxDpfE485uCcT1TAp2O1FpsLe/view?usp=sharing
+    href: https://drive.google.com/file/d/1aD8A1oFZllIZ4RGaIbSvb7eHECka0D5f/view?usp=sharing
 ---
 
 ## Introduction
