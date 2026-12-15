@@ -107,9 +107,10 @@ earlier agent.
 
 ## Demo {#demo}
 
-The video shows a merchant checking photos. A file with an AI label is flagged at once, and
-a photo without a label goes to CLIP and, if CLIP is unsure, to Gemini. It also shows a merge
-to `main` that redeploys the app on Kubernetes.
+The video walks through the project: the problem and results, the architecture and the
+agent's three checks, a live demo, and the two data problems we had to solve. In the demo, a
+merchant uploads a photo of a water bottle; all three checks run, and RefundLens judges it
+genuine.
 
 ![](tour.png){fig-alt="Three screenshots of the RefundLens app. 1, Upload or try a sample: the start page with a passcode box for the live demo and three sample photos that work without one: a torn bag lining, a hole in a straw hat and a frayed shirt cuff. 2, An AI fake: a bag whose torn lining was added by AI, the tear marked by the CLIP heatmap, judged likely edited or AI-generated at 93%, with CLIP and Gemini both saying edited. 3, A real hole: a photo of a straw hat with a hole in its crown judged looks genuine at 0%; CLIP was sure, so the Gemini step shows Not needed."}
 
