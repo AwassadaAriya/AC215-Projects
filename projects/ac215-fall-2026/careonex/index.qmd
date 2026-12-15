@@ -15,6 +15,9 @@ other-links:
   - text: Code on GitHub
     icon: github
     href: https://github.com/nadirbt/AC215_CareOneX
+  - text: Demo video
+    icon: play-btn
+    href: https://drive.google.com/file/d/1dvVmBAIZSZ17W7KEiz-8xlNmvG_r23aH/view
 ---
 
 ## The 10 p.m. question
