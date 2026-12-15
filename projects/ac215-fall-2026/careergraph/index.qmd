@@ -1,0 +1,84 @@
+---
+title: "CareerGraph"
+subtitle: "How much of a job posting does your resume actually cover?"
+description: "It’s hard to tell when a job calls for a new skill and when your resume just needs a better example. CareerGraph compares job requirements with your own words and helps you decide where to apply, what to rewrite and what to practice."
+author:
+  - name: Shu Chen
+    github: ShuC802
+  - name: Kangping Liu
+    github: Katsurado
+  - name: Yuetong (Jasper) Liu
+    github: jasperrrliu-ui
+categories: [LLM, NLP, Recommender Systems, MLOps]
+image: cover.jpg
+image-alt: "CareerGraph asks ‘Would you apply?’ beside a job asking for efficient SQL queries and a resume describing data stored in PostgreSQL."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/ShuC802/AC215_CareerGraph
+  - text: Demo video
+    icon: play-btn
+    href: https://drive.google.com/file/d/1-el2gu_W_wIU0BDedZwd8UPThMy3f-Ud/view?usp=drivesdk
+---
+
+Spend an evening looking for a data science internship and you’ll see SQL in posting after posting. When your resume doesn’t show a skill a job asks for, you may still need to learn it. Or you may have the experience and not have described it well. The first calls for practice, the second for a better resume bullet.
+
+We built CareerGraph to help students see what their resumes support, decide what to clarify or practice, and choose where to apply.
+
+## What the resume leaves out
+
+You can upload a resume or try our sample, written for Morgan Patel, a fictional data science student who lists SQL under Skills and describes this project.
+
+> Scraped 20k job postings with Python requests and BeautifulSoup and stored them in PostgreSQL.
+
+We searched for entry-level data analysis and data science jobs. CareerGraph picked the 25 postings closest to Morgan’s resume and checked every requirement in each. It then showed eight cards, the best match from each of eight companies. A data scientist role on Lyft’s mapping team asked for someone who could “write structured and efficient queries on large data sets.”
+
+Would you count Morgan’s project? CareerGraph gave it partial credit. Storing postings in a database says little about what Morgan asked of the data or how efficient the queries were.
+
+Each requirement earns credit for the evidence behind it. Work experience earns full credit and a project or coursework a little less. Partial support earns half, and a skill only listed under Skills earns a quarter. Against the Lyft posting, Morgan’s resume scored 86%. CareerGraph recommended **Apply** because the score cleared 80% and every required item had at least partial support. The score measures what the resume shows, not who gets an interview.
+
+Other cards may say **Reframe** when relevant work could be clearer, **Build** when the resume barely shows a skill, or **Needs review** when eligibility or the posting needs a closer look.
+
+## One bullet or an evening of practice?
+
+Thirteen of the 25 jobs were within reach, meaning nothing ruled Morgan out and the score was at least 50%. The plan lists the skills those jobs share, so one improved bullet can help several applications. For the Lyft opening, CareerGraph shows the employer’s requirement beside Morgan’s project bullet.
+
+![Why CareerGraph gave Morgan partial credit for SQL.](resume-evidence.png){fig-alt="The Lyft posting asks for efficient queries on large data sets. Morgan’s project bullet describes storing job postings in PostgreSQL."}
+
+If Morgan wrote SQL to count how often employers asked for each skill, that’s worth describing. If a Python script did the counting, the bullet can stay.
+
+If SQL needs practice instead, a guided tutor takes one question at a time. When we asked for an example, it walked through a short query and then asked us to change it ourselves.
+
+![We asked the tutor to show us an example.](guided-practice.png){fig-alt="The SQL tutor adds names to a list of ages, explains why the same rows appear, then asks how to return just five rows."}
+
+## When a pay rate became a skill
+
+At one point, our practice menu offered to teach us “$35/Hr USD.” A pay rate had slipped from a job posting into the skill list. We now separate pay from qualifications and limit practice to named skills.
+
+Our earlier approach combined keyword rules with our first classifier. Now a retrained small model sorts each posting line into qualifications, technical work and job details. It settles the clear cases and sends only the uncertain ones to a larger language model. We tested both on 36 postings from employers left out of training.
+
+| | Earlier approach | Current approach |
+|---|---|---|
+| Relevant lines found | 61% | 98% |
+| Lines kept that were relevant | 49% | 82% |
+
+A language model created the reference labels, so these figures measure agreement with its judgments.
+
+Any credit the language model gives must cite a resume line. Our code checks that the line exists, not that the model read it fairly, so we show both quotes side by side.
+
+## Behind the scenes
+
+![The job list is rebuilt every day, and each visit checks one resume against it.](how-it-works.png){fig-alt="Two rows. The top row runs every day on Google Cloud. It collects postings, cleans and checks them, finds requirements and publishes the job list. The small model retrains and goes live only if it passes a quality check. The bottom row runs on each visit on Kubernetes. It reads your resume, makes a shortlist, checks each requirement and shows results."}
+
+We check employer job boards daily. On December 13, the list held 390 openings across four roles. If a company’s openings suddenly drop by more than half, we treat it as a possible collection failure and keep its previous list while we check.
+
+The requirement model retrains automatically when its code or training data changes. It replaces the live model only if it scores about as well on the same 36 test postings and doesn’t send more lines to the paid language model. Every code change is tested automatically and, once merged, updates the site on Google Kubernetes Engine, where more copies can be added as traffic grows.
+
+## What we learned
+
+* **Ask for evidence.** A judgment that quotes a resume line can be checked. A score alone can’t.
+* **Check the requirements before the advice.** The pay rate in our skill list came from extraction, so improving the advice would not have fixed it.
+
+## Try it
+
+Choose **Use a sample resume** in [CareerGraph](https://8-232-64-172.sslip.io/), pick a role and level, and open a recommendation. Find the line behind it. Would you give it the same credit we did?
