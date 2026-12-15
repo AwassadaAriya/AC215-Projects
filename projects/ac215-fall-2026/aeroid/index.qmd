@@ -18,6 +18,9 @@ other-links:
   - text: Code on GitHub
     icon: github
     href: https://github.com/Sunnyhh/AC215_AeroID
+  - text: Demo video
+    icon: play-btn
+    href: https://drive.google.com/file/d/1aD39pKZXihFjJRkZUGxbZHlyknu3U-pe/view?usp=sharing
 ---
 
 ## Problem
@@ -26,7 +29,7 @@ If you have ever watched planes from an airport window, you know the problem. Yo
 
 So spotters work in two steps. First they name the family from the overall shape. Then they zoom in on the registration, the aircraft's license plate: a short code painted on the fuselage, where the prefix shows the country (N for the United States, PH for the Netherlands). Looking that code up tells you exactly which aircraft it is.
 
-![How a spotter identifies this Delta jet leaving Boston Logan: the shape gives the family, and the registration gives the exact variant. Photo: Sunny Li, December 13, 2026.](spotting.jpg){fig-alt="Photo of a Delta Air Lines jet lifting off a runway with water and houses behind it. Yellow corner marks frame the whole aircraft, with a label reading 1, Family, Boeing 757. A small yellow box marks the registration painted near the tail, and an enlarged inset shows it reads N685DA, with a label reading 2, Registration, N685DA, Boeing 757-200."}
+![How a spotter identifies this Delta jet leaving Boston Logan: the shape gives the family, and the registration gives the exact variant. Photo: Sunny Li, 12/13/2026.](spotting.jpg){fig-alt="Photo of a Delta Air Lines jet lifting off a runway with water and houses behind it. Yellow corner marks frame the whole aircraft, with a label reading 1, Family, Boeing 757. A small yellow box marks the registration painted near the tail, and an enlarged inset shows it reads N685DA, with a label reading 2, Registration, N685DA, Boeing 757-200."}
 
 Doing this by hand means zooming in, finding the code and searching a registry. We wanted an app that follows the same two steps in a few seconds.
 
