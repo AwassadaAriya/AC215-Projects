@@ -1,0 +1,92 @@
+---
+title: "SurveyScout"
+subtitle: "From a research question to a literature review where every citation is checked."
+description: "Literature reviews take days, and chat assistants cite papers that do not exist. SurveyScout searches a versioned library of arXiv papers, judges every paper against every subtopic of the question, and writes a report in which code checks every citation."
+author:
+  - name: Wenhao Zhang
+    github: WHZ2003
+  - name: Ziheng Qi
+    github: Ziheng-Qi
+  - name: Yuhui Liu
+    github: Lulu-913
+categories: [LLM, RAG, Fine-tuning, Kubernetes]
+image: cover.jpg
+image-alt: "The SurveyScout logo, a magnifying glass over a question that splits into subtopics, above the line 'From a research question to a literature review where every citation is checked' and five steps: Plan, Search, Screen, Refine, Report."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/WHZ2003/AC215_SurveyScout
+  - text: Demo video
+    icon: play-btn
+    href: https://drive.google.com/file/d/1UcwgmVhINB6SXBqTvB28KgoACBGXAom8/view?pli=1
+# date: 2026-12-14   # optional; without it the page shows your term's showcase date
+---
+
+## Problem
+
+Starting research in a new area means a literature review: finding the papers that matter, reading them, and summarizing what each part of the field knows. It takes days to do it by hand.
+
+Although general-purpose chatbots can help researchers find and summarize papers, their answers may leave important questions unresolved: How were the papers selected? Which parts of the research question received enough attention? Are the conclusions supported by the cited sources? A polished summary can sound complete even when the search missed an important topic or the available evidence is limited.
+
+As a result, we wanted a tool to make literature reviews easier to inspect. Users ask a research question, follow the search, examine supporting evidence, and receive a final report with citations to the selected papers.
+
+## Data
+
+Our recorded deployment contains 1,000 arXiv papers represented by 2,287 text chunks. The library stores titles, abstracts, authors, submission dates, categories, and citation links collected through Semantic Scholar. It currently uses abstract-level evidence.
+
+arXiv provides descriptive metadata, including abstracts, under [CC0](https://info.arxiv.org/help/license/index.html). Snapshots and manifests record the inputs behind each library version, and DVC versions them in Google Cloud Storage.
+
+## Approach
+
+Before any review, each paper gets a reusable card: its contribution, method, setting, result and limitations. To keep cards cheap, we distilled a writer: a larger Gemini model wrote reference cards, and we fine-tuned Gemini 3.5 Flash-Lite on them with a LoRA adapter on Vertex AI (409 training, 45 validation and 46 test papers), tracked in Weights & Biases.
+
+A review runs in five steps:
+
+1. **Plan**: DeepSeek divides the question into subtopics and search queries.
+2. **Retrieve**: BM25 keyword search and MiniLM semantic search are combined with reciprocal rank fusion; graph retrieval adds concept matches and citation links.
+3. **Screen**: each candidate is judged against every subtopic. Accepting a paper requires a quotation that code can find in its text.
+4. **Refine**: where a subtopic has few papers, the model adds queries, exact-term searches, or follows citations.
+5. **Synthesize**: a report organized by subtopic; code removes citations of papers outside the accepted set.
+
+The model makes the judgments; code controls the loop, budgets, checkpoints and validation.
+
+## System architecture
+
+![SurveyScout builds a versioned paper library once, then answers questions by reading it through MCP tools.](architecture.png){fig-alt="Architecture diagram in two rows. Building the library: arXiv and Semantic Scholar feed a collector of versioned snapshots, and a processor writes cards, chunks, vectors and a citation graph into PostgreSQL, ChromaDB and paper files; optionally, the processor asks a card API on Cloud Run, which calls a tuned Gemini model on Vertex AI. Answering a question: the Next.js frontend calls the FastAPI harness over HTTP; the harness calls an LLM, DeepSeek by default, stores review state and project memory in PostgreSQL, and reads the library through an MCP server."}
+
+The Next.js frontend offers search, live review progress, report export and project knowledge. FastAPI runs the review workflow, and Model Context Protocol (MCP) tools search and read the library. PostgreSQL stores papers, citations, review state and project memory; ChromaDB stores the embeddings; paper files hold each paper's card.
+
+Docker packages every service. The public app runs on Cloud Run; the same images also run on GKE Autopilot, where replicas scale with `kubectl`. Both share one private data VM.
+
+![The application and the card-writer model are deployed in two Google Cloud projects, both driven by GitHub Actions.](deployment.png){fig-alt="Deployment diagram. In the application project, the CI/CD workflow pushes container images to Artifact Registry and rolls them out to a GKE Autopilot cluster running frontend and API Deployments; browsers reach a public Cloud Run service with the frontend and API; both reach a private data VM with PostgreSQL and the MCP library tools, and the DeepSeek API. In the training project, the ML workflow runs a Vertex AI pipeline (label, build, tune, evaluate, validate, deploy) that uses Cloud Storage and Weights and Biases and, when the quality gate passes, updates the card API on Cloud Run, which calls the tuned Gemini endpoint."}
+
+GitHub Actions runs lint, unit, database integration and browser tests on every push; every service is above 85% line coverage. A merge into `main` builds the images, rolls them out to GKE and smoke-tests the API. When training code or data change, a Vertex AI pipeline retrains the card writer; a quality gate deploys it only if every check passes. Both workflows sign in with Workload Identity Federation, so no cloud key is stored in GitHub.
+
+## Results
+
+We compared three card writers on 46 held-out test papers.
+
+| Measure | Heuristic | Base Gemini | Tuned Gemini |
+|---|---|---|---|
+| Complete five-field cards | 100% | 100% | 100% |
+| Overlap with teacher (ROUGE-L) | 0.266 | 0.637 | 0.640 |
+| Card words found in the paper | 1.000 | 0.891 | 0.874 |
+| Invented numbers per card | 0.000 | 0.022 | 0.000 |
+
+Tuning did not beat the base model on quality; the differences are within noise. It did learn the card format: it writes valid cards without a response schema, cutting input from 510 to 292 tokens per card. The free heuristic remains the default writer; the tuned model is optional.
+
+## Demo
+
+![A quick tour of SurveyScout: search the library, start a review, follow its progress, read the cited report, and manage project knowledge.](surveyscout-tour.gif){fig-alt="Animation of the SurveyScout web app: the home page with the new-review form and library, a library search with hybrid and graph results, a new question being submitted and its subtopics appearing, a finished review with its question interpretation, subtopics, accepted papers and log, the report with linked citations and export buttons, and the project knowledge page with a saved claim, its evidence and version history."}
+
+## What we learned
+
+- **Let code check the model.** A quotation code can find did more for trust than any prompt.
+- **Keep outside services out of CI.** arXiv blocked GitHub's runners, so tests read a 40-paper snapshot kept in the repository.
+- **Make long jobs survive restarts.** Health checks restarted our API mid-review on GKE; longer probe timeouts and checkpoints fixed it.
+
+The system checks citations and literal quotations, but not whether every generated sentence is supported. Full-text reading and human evaluation are future work.
+
+## Acknowledgments
+
+Thanks to Pavlos Protopapas and the AC215 teaching team, especially to Yuan and Javier for the guidance and feedback on every milestone. Thank you to Semantic Scholar for citation data and arXiv for use of its open access interoperability.
