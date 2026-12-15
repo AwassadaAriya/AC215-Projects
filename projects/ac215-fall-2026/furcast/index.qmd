@@ -1,0 +1,61 @@
+---
+title: "FurCast"
+subtitle: "Which shelter animals need a second look today?"
+description: "An intake date tells shelter staff how long an animal has waited. FurCast helps them decide whose profile to revisit by pairing photo and writing tools with forecasts of adoption chances and time left in care."
+author:
+  - name: Muxin Fu
+  - name: Ziyu Zhao
+  - name: Wenhao Hu
+  - name: Xinran Hu
+  - name: Sam Chen
+categories: [Computer vision, Forecasting, Kubernetes]
+image: cover.jpg
+image-alt: "A cream paw print and rising gold dots sit beside the FurCast name on a dark brown background."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/schen0320/AC215_FurCast
+  - text: Demo video
+    icon: play-btn
+    href: "https://drive.google.com/file/d/1nm6TXWY4k3sVo9diMe_Bj5TB9pLJmIiz/view?usp=sharing"
+---
+
+## The problem with counting days
+
+Imagine you have time to update one adoption profile before the shelter opens. A dog who arrived yesterday has a blurry photo. Another has a beautiful portrait but has been waiting a month. Whose profile do you open first?
+
+Some of us have volunteered at shelters or adopted cats. When we started FurCast, we kept coming back to that morning decision. An intake date tells you exactly how long an animal has waited. It tells you very little about how much longer the wait might be.
+
+Even after you pick a profile, there’s work to do. Someone has to sort through photos, check details, and write a description that helps a family picture life with that animal. We wanted staff to be able to follow through on their decision while the record was still in front of them.
+
+## Our solution puts photos and forecasts together
+
+Consider Milo, a fictional dog arriving at the shelter. A staff member uploads his photos. FurCast suggests a cover, then uses that picture to suggest possible breeds. The staff member can change either choice before filling in details about Milo.
+
+![Two photos tie at 44 out of 100. Staff can choose which one to feature.](intake.png){fig-alt="The photo upload screen marks the first of two puppy photos as the suggested cover and shows the same score for both."}
+
+The photo model learned from online engagement scores in PetFinder’s Pawpularity dataset. A picture that attracts clicks might give a poor sense of Milo’s size. His caregiver might prefer a photo of him standing next to a familiar object.
+
+Using details the staff member confirms, Gemini can draft a short adoption bio. If that service is unavailable or the draft fails our checks, FurCast offers an editable template. Staff review the description and publish Milo’s record.
+
+On the dashboard, staff can sort animals by their chance of adoption in the next 30 days or by how much longer they might stay. Why show both? Milo could have a low chance of adoption and still leave tomorrow if his owner comes to pick him up.
+
+![Staff can compare time already spent in care with the forecast for the days ahead.](dashboard.png){fig-alt="The dashboard lists two animals with adoption chances of 35 and 52 percent and estimated remaining stays of 14 and 12 days."}
+
+## Our technical approach to two different forecasts
+
+We paired [Austin Animal Center intake records](https://data.austintexas.gov/Health-and-Community-Services/Austin-Animal-Center-Intakes/pyqf-r2dc/about_data) with [recorded outcomes](https://data.austintexas.gov/Health-and-Community-Services/Austin-Animal-Center-Outcomes/gsvs-ypi7/about_data) to reconstruct individual stays. One challenge was deciding what to do with animals still in care when the records ended. We knew how long they had stayed so far, even though we couldn’t see their departure dates.
+
+A statistical method called a Cox model lets us use that partial information to estimate the median time left until any departure, including a transfer or a return home. A separate model called LightGBM combines patterns in details such as age and intake circumstances to estimate the probability of adoption over the next month.
+
+We deployed the web app and its prediction services on Google Kubernetes Engine. GitHub Actions runs tests and deploys application updates. Our training workflow also checks whether the data, code, or settings have changed. When we repeated a training run with identical inputs, it skipped the duplicate work.
+
+Updating the forecasts requires another check. A new model must pass a comparison with the existing model on animals neither learned from. We kept automatic rollout off because we still needed enough new animals with sufficient time to observe their outcomes.
+
+## Impact and the limits of our evidence
+
+We [tested a newly trained model](https://github.com/schen0320/AC215_FurCast/blob/main/docs/M5_ML_METRICS.md) on 1,025 historical stays that began in August 2026. We compared its forecasts with a baseline that used no individual animal details. We measured how far each probability fell from what happened, giving larger errors more weight.
+
+At intake, the model reduced that error by about **28 percent**. Among the 192 stays still underway on day 30, the improvement shrank to **about 5 percent**. The forecasts added less information for the very animals we hoped to help most.
+
+For Milo, a useful first step might be a caregiver noticing that his profile needs a clearer picture. We haven’t measured whether using FurCast shortens stays. We’d like to ask shelter teams which profiles they would revisit, compare their choices with the dashboard, and study disagreements. Those conversations could reveal what the records miss and where patterns learned in Austin fail to carry over to another shelter.
