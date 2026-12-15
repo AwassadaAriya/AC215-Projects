@@ -16,9 +16,9 @@ other-links:
   - text: Code on GitHub
     icon: github
     href: https://github.com/ShuC802/AC215_CareerGraph
-  # - text: Demo video
-  #   icon: play-btn
-  #   href:
+  - text: Demo video
+    icon: play-btn
+    href: https://drive.google.com/file/d/1-el2gu_W_wIU0BDedZwd8UPThMy3f-Ud/view?usp=drivesdk
 ---
 
 Spend an evening looking for a data science internship and you’ll see SQL in posting after posting. Should you spend tomorrow applying, rewriting a resume bullet, or practicing database queries?
