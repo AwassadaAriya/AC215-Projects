@@ -1,0 +1,92 @@
+---
+title: "BrickedUp"
+subtitle: "Name any building and get a LEGO kit that actually stands up"
+description: "Name any building and BrickedUp turns it into a LEGO model you can actually build. Claude or our own fine-tuned Qwen describes the building, and a deterministic compiler turns that description into real parts and checks every brick, so the model stands up and comes with step-by-step instructions."
+author:
+  - name: Gianfranco Randazzo
+    github: GianfrancoRandazzo
+  - name: Josh Zhang
+    github: JZ-17
+  - name: Lenny Pische
+    github: lennardpische
+  - name: Elvin Lo
+    github: elvinlo
+  - name: Nate Zhang
+    github: NateZhang2005
+categories: [LEGO, 3D Generation, Program Synthesis, Agentic AI, Buildings]
+image: cover.jpg
+image-alt: "On a dark blue background, the BrickedUp logo of stacked red, yellow, blue and green bricks above the title BrickedUp and the line Name any building, get a LEGO kit that actually stands up, over a row of simple brick-built building silhouettes."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/lennardpische/ac215_bricks
+  - text: Demo video
+    icon: play-btn
+    href: https://drive.google.com/file/d/1jKoewFtsxDpfE485uCcT1TAp2O1FpsLe/view?usp=sharing
+---
+
+## Introduction
+
+Almost every LEGO fan has some building they wish they could build a replica of, whether it be a hometown landmark, a dorm, or their own house. However, the unfortunate reality is that LEGO will never make it, and designing a set yourself takes weeks of placing bricks one at a time.
+
+When life gave us a hard problem, we did what any typical college student would do and asked AI whether it could solve it. The honest first answer was no, because a chatbot gives you bricks floating in mid-air and walls held up by nothing at all.
+
+## The Problem We Wanted to Solve
+
+Designing a brick model, it turns out, is an engineering problem wearing the disguise of a creative problem. Every piece has to exist, rest on something beneath it and connect back down to the baseplate, and the model still has to look like the building. Language models, as it happens, are remarkably good at that last requirement and remarkably careless about every other one.
+
+## How BrickedUp Works
+
+The AI writes a description of the building in a small language we designed ourselves, and a deterministic program we call the **compiler** turns that description into real LEGO parts and checks the result for collisions, floating parts and weak joints. We can see the process below:
+
+**1. Name a building.** Pick a landmark from our catalogue, or type the name of any building and choose who designs it, either Claude or our own fine-tuned model.
+
+![The catalogue and generator panels, with the daily allowance](m5-02-build-panel.jpg){fig-alt="Screenshot of the BrickedUp app: a catalogue panel to pick a landmark, and an Any building panel with a name box, a choice between Claude and Qwen + RAG, an optional photo upload and the line 3 of 3 Claude builds left today."}
+
+**2. Get a model, and a verdict on it.** The model the user asked to build is then spinnable and appears with an adjacent validation score.
+
+![CCTV Headquarters from our catalogue, 10,172 pieces, scored 84 out of 100 and buildable](m5-03-cctv-finished.jpg){fig-alt="A grey LEGO model of the CCTV Headquarters loop-shaped tower on a plaza with trees, beside a validator panel showing 84 out of 100, valid and buildable, 10,172 pieces, zero collisions, floating or disconnected parts, and 46 weak joints."}
+
+**3. Step through the manual.** By pressing Replay, you can go through all building steps yourself. You can also download a copy of the Building Manual by saving it as a PDF.
+
+![Memorial Hall, another catalogue landmark, 7,437 pieces across 42 sections and 1,685 steps](m5-04-memorial-hall.jpg){fig-alt="A red-brick LEGO model of Harvard's Memorial Hall with its tower, long roof and trees, beside a validator panel showing 90 out of 100 and buildable, and a build player at the finished model, 42 sections and 1,685 steps."}
+
+## Data Pipeline
+
+Because we had invented the output format ourselves, no dataset existed anywhere, which meant that we had to manufacture one. We scraped real buildings from OpenStreetMap and Wikipedia, had Claude write the designs for about three hundred of them, and generated further examples to cover what our model kept missing. Every training row was then compiled and discarded unless it built cleanly.
+
+## RAG & Generation
+
+**Claude** is our expensive and highly capable designer. It writes a full program, looks at renders of its own model, and corrects it until it resembles the building. Before it writes anything, we search the captioned pages of a real LEGO instruction booklet for the steps that best match the building and place them in its prompt, which is retrieval-augmented generation.
+
+**Our own model** is the inexpensive alternative, a 1.5 billion-parameter Qwen that we fine-tuned ourselves. Rather than asking a small model for a complete program, we shrank the target down to roughly twenty values describing the shape of the building, and gave it a footprint and height looked up from OpenStreetMap, or estimated where OpenStreetMap has none, so that the model never has to invent them. That lookup is what the app means by Qwen + RAG. On a smaller version of the same model, fine-tuning took the share of designs that could actually be built from zero to more than nine in ten.
+
+## API & Frontend
+
+The backend is built with **FastAPI**, and the frontend with **React** and **three.js**. Bricks that share a shape and color will be drawn together, in up to 11 ms. A finished model can have up to 10,000 parts.
+
+![The architecture.](system-diagram.png){fig-alt="System diagram: users reach an HTTPS load balancer on Google Kubernetes Engine that routes to the frontend and the API; the API uses Redis for jobs and limits, calls Claude through the Anthropic API with a key from Secret Manager, and our fine-tuned Qwen server on a GPU; Vertex AI runs the training job and retraining pipeline; Cloud Storage, Secret Manager and Artifact Registry hold data, the API key and images; GitHub Actions tests and deploys."}
+
+## Deployment & Scaling
+
+The app runs on **Google Kubernetes Engine**, defined as code with **Pulumi**. Under a load test, the API scaled itself from one pod to eight in under three minutes. The pods were then returned once the load stopped. For each codebase change, our GitHub Actions CI/CD pipeline ensures that hundreds of tests and validation workflows are run before letting users access a new version of the app.
+
+## What We Learned
+
+**In CI, test definition is crucial.** A report once insisted that none of our model's designs could be built, when in fact the test was handing its answers to the wrong half of the compiler.
+
+**A Deterministic Validator and Compiler was so valuable.** A strict, deterministic compiler and checker allowed a creative and careless model to produce a real and satisfactory replica in a short amount of time. It grounds our builds in a source of truth.
+
+## Our Impact
+
+BrickedUp takes something that previously required weeks of manual CAD work and reduces it to minutes. More interestingly, it shows a pattern that generalises well beyond LEGO. Anywhere there is a hard constraint that a model cannot be trusted to respect, let the model supply the taste, and let something boring and exact have the final word.
+
+Open **[the app](https://8-232-61-217.sslip.io)**, name a building, and build it.
+
+---
+
+***Acknowledgments***
+
+*Thanks to Pavlos Protopapas, the best person in the world for all his wonderful guidance and teaching throughout the class!! You had us cheesin' every step of the way!!*
+
+*Last but not least as well, a particular thanks to Alyssa Mia Taliotis, our amazing teaching fellow, for guidance at every milestone and for feedback that was consistently more useful than it was comfortable. A good deal of what ended up solid in this project began as something she pushed back on!! Thanks for being the goat!!!*
