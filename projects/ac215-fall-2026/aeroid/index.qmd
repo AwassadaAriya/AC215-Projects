@@ -1,0 +1,81 @@
+---
+title: "AeroID"
+subtitle: "Tool-augmented aircraft identification system: a low-cost LLM using a fine-tuned ViT and OCR as tools."
+description: "Planes in the same family can look almost identical, even to aviation enthusiasts. AeroID combines an image model, tail-number reading and an aircraft registry lookup to name the exact variant from one photo, and says plainly when it isn't sure."
+author:
+  - name: Allen Xu
+    github: allenceoi-3m
+  - name: Jeff Dai
+    github: pqori
+  - name: Saurabh Saugar
+    github: sas7051
+  - name: Sunny Li
+    github: Sunnyhh
+categories: [Computer vision, LLM, Fine-tuning, Kubernetes, Aviation]
+image: cover.jpg
+image-alt: "White blueprint-style line drawing of a passenger jet seen from the side on a dark navy grid, with a yellow tag reading Boeing 787-9 and the AeroID logo above the words Know what aircraft it is."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/Sunnyhh/AC215_AeroID
+---
+
+## Problem
+
+If you have ever watched planes from an airport window, you know the problem. You can usually tell a Boeing from an Airbus. But is that a 737-800 or a 737 MAX 8? Planes in the same family are built to look alike. One is a little longer, another has an extra emergency exit over the wing, and the newest has differently shaped wingtips. Plane spotters take years to learn these clues, and photos are rarely taken from a perfect angle.
+
+So spotters work in two steps. First they name the family from the overall shape. Then they zoom in on the registration, the aircraft's license plate: a short code painted on the fuselage, where the prefix shows the country (N for the United States, PH for the Netherlands). Looking that code up tells you exactly which aircraft it is.
+
+![How a spotter identifies this Delta jet leaving Boston Logan: the shape gives the family, and the registration gives the exact variant. Photo: Sunny Li, December 13, 2026.](spotting.jpg){fig-alt="Photo of a Delta Air Lines jet lifting off a runway with water and houses behind it. Yellow corner marks frame the whole aircraft, with a label reading 1, Family, Boeing 757. A small yellow box marks the registration painted near the tail, and an enlarged inset shows it reads N685DA, with a label reading 2, Registration, N685DA, Boeing 757-200."}
+
+Doing this by hand means zooming in, finding the code and searching a registry. We wanted an app that follows the same two steps in a few seconds.
+
+The frontier AI models can often do this from the photo alone, but sending every photo to one is expensive. So we gave a small, cheap language model the spotter's tools instead: a vision model for the shape, a text reader for the registration and a registry to look it up.
+
+## Data
+
+We trained on FGVC-Aircraft, a public research set of 10,000 aircraft photos, each tagged with one of 100 exact variants. A data pipeline cleans the images and splits them into training and validation sets, so every training run uses a known, repeatable version of the data.
+
+For registrations, often called tail numbers, we use a snapshot of the OpenSky Network aircraft database, which links each registration to the aircraft type it belongs to. Later we added about 200 new photos collected from the planespotting community.
+
+## Approach
+
+Our first idea was to train one image classifier and stop there. We fine-tuned a Vision Transformer (ViT-S/16 at 384 pixels), which reached 70.9% mean per-class accuracy on validation. That is not reliable enough on its own for look-alike variants.
+
+![The five steps, with the values each one produced for the photo in the next figure.](pipeline.png){fig-alt="Flow diagram of five steps joined by arrows. Step 1, Vision model, a fine-tuned ViT-S/16, makes its best guess with a confidence score: Airbus A330-200 at 41 percent. Step 2, Text reading with RapidOCR, reads the tail number: PH-TFA. Step 3, Registry lookup in the OpenSky snapshot, finds which aircraft carries that tail number: Boeing 737-800. Step 4, Rules, uses confidence thresholds to decide how specific the vision answer may be: exact variant, family only, or not sure. Step 5, Verdict, Gemini Flash-Lite, weighs all of the evidence and gives the final answer: Boeing 737-800. A note below says step 5 gets 15 seconds and 500 calls a day, and if it is slow, fails or runs out, the app returns the vision model's answer."}
+
+So we stopped asking one model to do everything and copied the spotter's method instead: look at the shape, read the registration, then weigh the two. Each photo goes through five steps, and the last one hands all of the evidence to a language model.
+
+![The same photo in the app. The vision model's first guess was an Airbus A330-200 (1). Reading the tail number PH-TFA (2) and checking the registry corrected it to a Boeing 737-800 (3).](app.png){fig-alt="Cropped screenshot of the AeroID result page with three numbered yellow markers. On the left, a photo of a light blue Arkefly passenger jet, with marker 2 on the tail number painted near the rear of the fuselage. On the right, the result reads Boeing 737-800 with marker 3 beside the words Matched from registry, and the explanation says PH-TFA was read from the photo and the LLM confirmed the registry record. Below, marker 1 sits beside the list of visual matches, led by Airbus A330-200 at 41 percent, then Boeing 737-800 at 17 percent and Boeing 757-200 at 11 percent."}
+
+The last step has guard rails. A language model can be slow, fail or get expensive, so it gets 15 seconds and 500 calls a day. If anything goes wrong, the app falls back to the vision model's answer.
+
+## System architecture
+
+The backend is a FastAPI service and the frontend is a React app, with Nginx in front passing requests to the API. Everything runs in Docker containers. Training runs as a Vertex AI pipeline.
+
+The app runs on Google Cloud Run, and we also deployed it to a Kubernetes cluster on GKE Autopilot. To check that it handles more traffic, we scaled it from one copy to three and back.
+
+Every push to GitHub runs six automatic checks, from unit tests to starting the full system. When code is merged into the main branch, a deploy workflow builds a new image and rolls it out to the cluster without storing any cloud keys in the repository. A second workflow can retrain the model when the data or the code changes, and it deploys the new model only if it reaches 70% accuracy on validation.
+
+## Results
+
+One result surprised us. When we retrained with the 200 new photos, the model got worse. Because we test every new model before it goes live, it was never deployed and the better one stayed in place. Two hundred photos across many look-alike variants was not enough.
+
+| What we measured | Result |
+|------------------|--------|
+| Vision model, mean per-class accuracy (validation) | 70.9% |
+| Backend tests / code coverage | 171 tests / 93% |
+| Scaling test on Kubernetes | 1 → 3 → 1 copies |
+
+## Demo
+
+In the app, a user uploads a photo, AeroID reads the tail number, and the answer appears with its confidence and a short explanation. There is also a game: guess the aircraft before the model does.
+
+![The Play page shows a photo and four choices, and keeps score between you and AeroID.](play.png){fig-alt="Screenshot of the AeroID Play page titled Beat the Model. A photo of a white passenger jet sits next to four answer buttons: Boeing 757-200, Airbus A319, Airbus A321 and Boeing 737-900. The score reads You 0, AeroID 0."}
+
+## What we learned
+
+- One model was not enough. Reading the tail number often settles what the image model cannot.
+- Plan for the language model to fail. A time limit, a daily cap and a fallback answer kept the app dependable.
+- Check every new model before it replaces the old one.
