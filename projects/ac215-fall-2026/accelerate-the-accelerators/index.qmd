@@ -1,0 +1,77 @@
+---
+title: "Accelerate the Accelerators"
+subtitle: "Who gets read first, and what should we ask them?"
+description: "Accelerators have more applications than reviewers can read closely. We built a tool that ranks applications for a first read and asks founders follow-up questions. Reviewers can trace each finding back to the founder's words."
+author:
+  - name: Aaron Moruf
+    github: aaronmoruf7
+  - name: Yicheng He
+    github: winnie104703
+  - name: Aaron McDonald
+    github: amaccodes
+categories: [Machine Learning, LLM, RAG, Kubernetes]
+image: cover.jpg
+image-alt: "After ranking applications, the AI asks whether either of two pilots paid, and the evidence graph shows reviewers that payment remains an open question."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/aaronmoruf7/AC215_AccelerateTheAccelerators
+  - text: Demo video
+    icon: play-btn
+    href: https://drive.google.com/file/d/1B6spNHu7s0KEDWRki-Bwm3KXTrEe_T3k/view
+---
+
+A startup accelerator gives a small group of young companies money, mentoring and a few months of focused time. Far more apply than there are places — often more than a thousand applications for a few dozen spots — and a handful of staff must read them all.
+
+There are too many to read closely, so they get read in arrival order: a venture that applied in the final week gets a skim, a weaker one that applied first gets a careful look.
+
+**So which ones do you read first?**
+
+Our tool reads the application form and suggests a reading order, most promising first. It combines many small decision trees, each asking yes/no questions about revenue, sector and team size. By "promising" we mean a venture that grew after it applied — more revenue, outside investment, or new staff.
+
+We trained it on 6,019 applications from past programs and tested it on 2,982 later ones it had never seen, where we already knew what happened next. Read the first 600 in arrival order and about **34 in every 100** turn out to be promising. Read the first 600 in our order and **64 in every 100** do.
+
+It suggests a reading order and nothing more: it accepts nobody and rejects nobody. A person still decides.
+
+![An application is scored, becomes a reading order, and what the form left unresolved goes back to the founder.](diagram.svg){fig-alt="A flow diagram running top to bottom. An application form of 25 fields feeds a ranking model, which produces a reading order with the most promising first. The reviewer then picks a founder to interview and the system asks what the form left unresolved. A report records every finding with the founder's exact words. The last step reads: a person decides, the tool accepts nobody and rejects nobody."}
+
+## Deciding what "success" means
+
+The records never say who succeeded. They say what each venture reported when it applied, and again a few years later: revenue, funding, employees. Nothing marks a venture as a win. We had to write that rule — and the model learns whatever we write.
+
+Our first version said a venture had done well if its revenue doubled. Doubling $1,200 takes one good month. Doubling $320,000 takes a year.
+
+So the tool scored a $1,200 hand-weaving business **70**, and a clinic-software venture with $320,000 in revenue **49**. We had built something that rewarded being small — and it was wrong at the *top* of the list, the only part a reviewer reads.
+
+So we rewrote it to count dollars gained rather than multiples: a venture qualifies on revenue gained, funding raised, or three new full-time staff, each measured against what counts as enough in its own region.
+
+Rewriting that rule bought this:
+
+| | old rule: revenue doubled | new rule: dollars gained |
+|---|---|---|
+| Promising ventures found, versus reading in arrival order | 1.56× as many | **1.90× as many** |
+| Gap between the best- and worst-served country | 33 points | **10 points** |
+
+The second row matters most. Under the doubling rule a venture's odds depended on its country: US ventures cleared the bar far more often than ones in Nigeria, Kenya or Uganda, because doubling rewards access to capital. Judging each against its own region closed most of the gap.
+
+It opened a smaller one the other way: a fixed dollar bar is easier to clear with more revenue behind you. That trade is a judgement rather than a finding, and ours is written down where anyone can argue with it.
+
+## Asking the founder
+
+A reading order says where to start. It doesn't say what a reviewer still doesn't know, and what they need in order to decide is often not on the form. So the second half of the tool asks the founder directly.
+
+That interview never sees the ranking score. It starts from the founder's six written answers, works out what is still uncertain, and proposes a follow-up, drawing on a fixed set of published accelerator guidance.
+
+Every proposed question is then checked by a second model before the founder sees it — and that is where the cost lives. Drafting a question needs a capable model; checking one against the rubric does not. So we choose the two separately, and the checker runs on a lighter model allowed 500 requests a day against 20 for the full one. That is what makes an interview per applicant affordable.
+
+What comes back is a short list of claims, each with the founder's own words underneath.
+
+![The reviewer's screen after an interview: each line is a finding, with the founder's own words beneath. Shown with our scripted example company.](report.jpg){fig-alt="A screenshot of the reviewer's screen headed What the interview established. Five bullet points each state a claim, with the founder's quoted words in smaller grey text beneath. The third reads that the reported 31-month average tenure is limited by survivorship, quoting the founder saying the company has only been selling for 38 months."}
+
+Every claim is checked back against the transcript before it appears, and each session is kept revision by revision, so a reviewer can see where a line came from rather than taking the model's word for it.
+
+The website, the API and the interviewer run as separate services on Google Kubernetes Engine, so a reviewer can check any interpretation without asking Gemini to retell it.
+
+## In short
+
+An accelerator gets more applications than anyone can read closely. Our tool puts them in a reading order, most promising first, and then asks the founder what the form left out. A reviewer gets a better place to start, and more of the founder's own words when they get there. The decision stays with them.
