@@ -42,6 +42,8 @@ A student might start with “I want to understand how stock prices change over 
 Students can save a promising course, try a different search, and compare options without losing their shortlist. If a search fails, they can retry without retyping their interests or losing saved courses. The shortlist lasts for the current browser session and clears when the page refreshes.
 
 ![WayFind’s user interface displaying personalized course recommendations with supporting sources.](interface.png){fig-alt="The WayFind interface showing ranked course recommendations, course descriptions, institution details, and links to original sources."}
+
+
 ## Bringing three catalogs together
 
 To make those comparisons possible, we assembled a collection of 505 courses from Harvard, MIT, and Brown. We drew on university catalogs, individual course pages, and third-party listings such as Coursicle. We standardized the records and used Python to check for duplicate offerings. Each course identifier includes the institution so that two schools can use the same course number without their records getting mixed up.
@@ -57,6 +59,7 @@ To see whether that second step helped, we measured how high relevant courses ap
 When relevant data or model code changes, an automated workflow retrains the model and compares it with both the similarity baseline and the current model. Before a candidate can replace the current model, it must pass quality and compatibility checks. We keep the evaluation record alongside the approved model file.
 
 ![WayFind's automated machine learning workflow.](ml-pipeline.png){fig-alt="The workflow shows data preprocessing, model training, evaluation and validation before promotion."}
+
 ## Keeping the application available
 
 We deployed WayFind on Google Kubernetes Engine so students could use it in a browser without installing software. The public website forwards searches through an internal service, keeping the backend off the public internet.
@@ -64,6 +67,8 @@ We deployed WayFind on Google Kubernetes Engine so students could use it in a br
 We also tested whether the application could handle changes in the number of backend replicas, or copies of the search service. We manually increased that number from one to three, verified that searches still worked, and returned to one. GitHub Actions runs automated tests and requires the tests to cover at least 70% of backend code. Once changes reach the main branch and the required checks pass, the workflow deploys the update and tests a live search.
 
 ![WayFind's system architecture, including course discovery, model training, and automated deployment.](architecture.png){fig-alt="WayFind architecture showing the public frontend, internal FastAPI backend, machine learning validation workflow, and automated deployment to Google Kubernetes Engine."}
+
+
 ## What we learned and what comes next
 
 A ranking score can tell us where a course appears, but it can’t tell us whether a student found it useful. Our current relevance labels come from a language model, and our collection covers only part of each university’s catalog. We plan to expand coverage, ask people to judge more course matches, and gather feedback from students.
