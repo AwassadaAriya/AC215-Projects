@@ -21,53 +21,63 @@ other-links:
     href: https://drive.google.com/file/d/1-el2gu_W_wIU0BDedZwd8UPThMy3f-Ud/view?usp=drivesdk
 ---
 
-Spend an evening looking for a data science internship and you’ll see SQL in posting after posting. Should you spend tomorrow applying, rewriting a resume bullet, or practicing database queries?
+Spend an evening looking for a data science internship and you’ll see SQL in posting after posting. When your resume doesn’t show a skill a job asks for, you may still need to learn it. Or you may have the experience and not have described it well. The first calls for practice, the second for a better resume bullet.
 
-We built CareerGraph to help students make that call. In one test, it recommended **Apply** even though our sample resume showed only part of the SQL experience the job called for.
+We built CareerGraph to help students see what their resumes support, decide what to clarify or practice, and choose where to apply.
 
 ## What the resume leaves out
 
-You can upload a resume or try our sample. We wrote it for Morgan Patel, a fictional data science student. Morgan lists SQL under Skills and describes a promising project.
+You can upload a resume or try our sample, written for Morgan Patel, a fictional data science student who lists SQL under Skills and describes this project.
 
 > Scraped 20k job postings with Python requests and BeautifulSoup and stored them in PostgreSQL.
 
-We searched for internships and entry-level jobs in data analysis and data science. CareerGraph checked 25 saved postings and returned eight cards, one per company. A data scientist role on Lyft’s mapping team asked for someone who could “write structured and efficient queries on large data sets.”
+We searched for entry-level data analysis and data science jobs. CareerGraph picked the 25 postings closest to Morgan’s resume and checked every requirement in each. It then showed eight cards, the best match from each of eight companies. A data scientist role on Lyft’s mapping team asked for someone who could “write structured and efficient queries on large data sets.”
 
-Would you count Morgan’s project? CareerGraph gave it partial credit. Storing 20,000 postings in a database tells us very little about what questions Morgan asked of the data or how efficiently the queries ran.
+Would you count Morgan’s project? CareerGraph gave it partial credit. Storing postings in a database says little about what Morgan asked of the data or how efficient the queries were.
 
-A specific example from work carries more weight than a keyword under Skills. Morgan’s resume scored 86% overall. CareerGraph recommended **Apply** because the score cleared 80% and every required item it scored had at least partial support. The score measures how much the resume shows. It can’t predict who gets an interview.
+Each requirement earns credit for the evidence behind it. Work experience earns full credit and a project or coursework a little less. Partial support earns half, and a skill only listed under Skills earns a quarter. Against the Lyft posting, Morgan’s resume scored 86%. CareerGraph recommended **Apply** because the score cleared 80% and every required item had at least partial support. The score measures what the resume shows, not who gets an interview.
 
-Other cards might suggest **Reframe** when relevant work could be clearer. **Build** points to experience the resume barely shows. **Needs review** flags a possible eligibility issue or a posting we couldn’t assess.
+Other cards may say **Reframe** when relevant work could be clearer, **Build** when the resume barely shows a skill, or **Needs review** when eligibility or the posting needs a closer look.
 
 ## One bullet or an evening of practice?
 
-The eight cards were a shortlist. **Plan** looked across all 25 postings and picked out skills shared by the 13 jobs within Morgan’s reach. Selecting the Lyft card narrowed the plan to that opening. In **Your resume**, we opened **Details** to compare the employer’s wording with Morgan’s bullet.
+Thirteen of the 25 jobs were within reach, meaning nothing ruled Morgan out and the score was at least 50%. The plan lists the skills those jobs share, so one improved bullet can help several applications. For the Lyft opening, CareerGraph shows the employer’s requirement beside Morgan’s project bullet.
 
 ![Why CareerGraph gave Morgan partial credit for SQL.](resume-evidence.png){fig-alt="The Lyft posting asks for efficient queries on large data sets. Morgan’s project bullet describes storing job postings in PostgreSQL."}
 
-If Morgan wrote a SQL query to count how often employers asked for each skill, that’s worth describing. If a Python script did all the counting, we’d leave the bullet alone.
+If Morgan wrote SQL to count how often employers asked for each skill, that’s worth describing. If a Python script did the counting, the bullet can stay.
 
-We opened **Learn & practice** and chose SQL for **Guided practice**. The tutor takes one question at a time. When we asked for an example, it showed us how to add a column without changing which rows came back. Then it asked how to limit the result to five rows. You can keep going until it makes sense.
+If SQL needs practice instead, a guided tutor takes one question at a time. When we asked for an example, it walked through a short query and then asked us to change it ourselves.
 
 ![We asked the tutor to show us an example.](guided-practice.png){fig-alt="The SQL tutor adds names to a list of ages, explains why the same rows appear, then asks how to return just five rows."}
 
-For a **Mock interview**, choose a job, talk through a decision, and answer follow-up questions about it. The interviewer saves feedback for the end.
-
 ## When a pay rate became a skill
 
-At one point, our practice menu offered to teach us “$35/Hr USD.” A pay rate had slipped from a job posting straight into the skill list. We now separate pay from qualifications and limit guided practice to named skills.
+At one point, our practice menu offered to teach us “$35/Hr USD.” A pay rate had slipped from a job posting into the skill list. We now separate pay from qualifications and limit practice to named skills.
 
-We trained a small model to identify qualifications, technical work, and job details. A larger language model reviews ambiguous lines. On 36 postings from employers left out of training, the system found 98% of the lines labeled relevant, up from 61% with our earlier approach. Of the lines it kept, 82% matched those labels. A language model created the labels, so these figures measure agreement with its judgments.
+Our earlier approach combined keyword rules with our first classifier. Now a retrained small model sorts each posting line into qualifications, technical work and job details. It settles the clear cases and sends only the uncertain ones to a larger language model. We tested both on 36 postings from employers left out of training.
 
-To give Morgan credit for SQL, the language model must cite a resume line. Our code can check that the line exists. It can’t tell whether the model read it fairly. That’s why we put both quotes in **Details**.
+| | Earlier approach | Current approach |
+|---|---|---|
+| Relevant lines found | 61% | 98% |
+| Lines kept that were relevant | 49% | 82% |
 
-## Keeping the job list current
+A language model created the reference labels, so these figures measure agreement with its judgments.
 
-We check employer job boards daily. On December 13, 2026, our catalog held 390 openings across four roles. To guard against broken job boards, we keep the previous list if a refresh would remove more than half the openings.
+Any credit the language model gives must cite a resume line. Our code checks that the line exists, not that the model read it fairly, so we show both quotes side by side.
 
-We also track which skills appear together. To test our suggestions, we hide some skills in a posting and see how many the model can recover in three guesses. We show **Related skills** only when it beats the simple strategy of suggesting the most common skills.
+## Behind the scenes
 
-Automated tests check the matching rules and run the app in a browser before we deploy to Google Kubernetes Engine. All copies of the app share results, so any copy can answer a student’s next request.
+![The job list is rebuilt every day, and each visit checks one resume against it.](how-it-works.png){fig-alt="Two rows. The top row runs every day on Google Cloud. It collects postings, cleans and checks them, finds requirements and publishes the job list. The small model retrains and goes live only if it passes a quality check. The bottom row runs on each visit on Kubernetes. It reads your resume, makes a shortlist, checks each requirement and shows results."}
+
+We check employer job boards daily. On December 13, the list held 390 openings across four roles. If a company’s openings suddenly drop by more than half, we treat it as a possible collection failure and keep its previous list while we check.
+
+The requirement model retrains automatically when its code or training data changes. It replaces the live model only if it scores about as well on the same 36 test postings and doesn’t send more lines to the paid language model. Every code change is tested automatically and, once merged, updates the site on Google Kubernetes Engine, where more copies can be added as traffic grows.
+
+## What we learned
+
+* **Ask for evidence.** A judgment that quotes a resume line can be checked. A score alone can’t.
+* **Check the requirements before the advice.** The pay rate in our skill list came from extraction, so improving the advice would not have fixed it.
 
 ## Try it
 
