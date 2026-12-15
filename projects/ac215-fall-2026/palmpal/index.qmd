@@ -11,24 +11,19 @@ author:
     github: palmtree100
 categories: [Computer vision, LLM, RAG, Kubernetes]
 image: cover.jpg
-image-alt: "YOUR-ALT-TEXT: one sentence that describes the cover image."
+image-alt: "PalmPal title card on a green background: the app on a desktop monitor and a phone, identifying a palm photo as Mauritia flexuosa with 99.9% confidence."
 other-links:
   - text: Code on GitHub
     icon: github
     href: https://github.com/palmtree100/AC215_PalmPal
   - text: Demo video
     icon: play-btn
-    href: https://www.youtube.com/watch?v=YOUR-VIDEO-ID
+    href: https://drive.google.com/file/d/15ymb4oh9rrNKPLT7kTdvVkR6kIui4Ate/view
 ---
 
 <!--
-DRAFT (Will). Musa and Aljazi: please finish and edit. Open items:
-- cover.jpg is still the template's placeholder: replace it with a 1200 x 675 JPG under 1 MB, and write image-alt.
-- Add the video link once it is uploaded (public or unlisted, viewable without signing in).
-- The GitHub repository must be public before we submit.
-- Aljazi and Jonathan: add your GitHub usernames (and LinkedIn if you want); everyone: check your names.
-- Acknowledgments: add anyone we should thank.
-Delete this comment before the PR is merged.
+Before merging: Aljazi and Jonathan, add your GitHub usernames if you want them shown.
+The GitHub repository must be public. Delete this comment before the PR is merged.
 -->
 
 ## Problem
@@ -54,6 +49,8 @@ The answer surprised us. Using a bigger model or doubling the training photos ea
 We deliberately avoided models pretrained on iNaturalist data: our photos come from iNaturalist, so those models may already have seen our test images.
 
 **Answering questions.** The chatbot uses retrieval-augmented generation (RAG). We split the reference documents into short passages, turn each into an embedding with Google's Gemini embedding model, and store them in a ChromaDB vector database. For each question, PalmPal retrieves the closest passages and asks Gemini to answer using only them. This keeps answers grounded in sources instead of the model's memory. PalmPal also passes along the species it identified, so a follow-up question is answered about that palm.
+
+**User experience.** After evaluating React, we retained Streamlit, introduced compressed image previews and bounded conversation history, and achieved 96.17% frontend code coverage across 46 passing tests.
 
 ## System architecture
 
