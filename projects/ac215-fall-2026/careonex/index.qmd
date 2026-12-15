@@ -1,0 +1,74 @@
+---
+title: "CareOneX"
+subtitle: "A voice assistant that answers home care questions from the official rules, at any hour"
+description: "Paying for home care in New Jersey is confusing, and the offices that explain it are closed at night. CareOneX is a voice assistant that families can talk to at any hour. It looks up the official program documents before it answers, shows which ones it used, and takes a number for a call back."
+author:
+  - name: Nadir Talha
+  - name: Junyi (Conny) Zhou
+  - name: Helen Jin
+  - name: Caroline Li
+  - name: Marco Ren
+categories: [LLM, RAG, Fine-tuning, Audio, Kubernetes]
+image: cover.jpg
+image-alt: "Collage of pieces from four public New Jersey care-program documents, with a coiled telephone cord and a handset running across them."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/nadirbt/AC215_CareOneX
+---
+
+## The 10 p.m. question
+
+[About 1.7 million people](https://www.census.gov/quickfacts/NJ) in New Jersey are 65 or older. Most of them want to keep living at home, and home care makes that possible. Paying for it is the hard part.
+
+Medicaid, Medicare, state programs and veterans' benefits each help in different ways, with their own rules, forms and words. The person sorting this out is rarely the patient. It is usually a daughter or son, often on the day a parent's needs suddenly change.
+
+Say it's 10 p.m., and your mother can no longer bathe on her own. A friend said Medicaid might pay for an aide at home. The answer is out there, but it is spread over handbooks, income tables and brochures. The office that could explain it opens on Monday.
+
+We built CareOneX for that moment. You just talk to it, with no forms to fill in, and it answers out loud at any hour.
+
+## A receptionist with a binder
+
+Think of a receptionist with a binder of official papers and one strict rule: never answer from memory. Every question sends them to the binder. They find the right page, answer from it, and tell you which page it was. If a question needs a person, they take your number.
+
+Our assistant works the same way. A voice model listens and talks back. But before it states a fact, it must search our binder: 24 official documents from New Jersey, Medicare and Veterans Affairs, plus one summary we checked by hand. It answers in a sentence or two and lists its sources on the screen.
+
+![How one question becomes an answer. We trained step 4 ourselves.](how-it-works.png){fig-alt="Five steps in a row: you ask, it listens, it searches the binder, it picks the best page, and it answers with sources. Step four is marked as trained by us."}
+
+## Three rules we gave it
+
+The person on the other end may be tired, worried or confused. So our very first plan set three rules.
+
+- **Never guess.** If the documents don't have the answer, it says so and offers to have someone follow up.
+- **Never say "you qualify."** It names the program, explains the conditions, and says who makes the final decision.
+- **Keep it short.** One or two short sentences, one question at a time, in everyday words.
+
+## Finding the right page
+
+A search can bring back many pages that look useful. Only the first few reach the assistant, so their order matters. We trained a small second model to reread the top results and move the best one to the front.
+
+We tested it on 38 questions with known answers. The score runs from 0 to 1 and measures how near the top the right pages land. The search order alone scored 0.860, the model before our training 0.906, and our trained model 0.937. The live app uses the trained model.
+
+![How well the right pages were ranked near the top, over 38 test questions.](ranking-score.png){fig-alt="Bar chart of the ranking score. Search order alone 0.860, untrained model 0.906, our trained model 0.937, on 38 validation questions."}
+
+Two things we want to say plainly. A person put that model into the live app; retraining and switching to a newer one do not happen on their own yet. And 38 questions are few. One question moves the score by about 0.03.
+
+## What surprised us
+
+**Old numbers hide in new documents.** The state's 2026 table still quotes a 2025 limit; the red circle on our cover marks it. The search found both years and could not tell which was current. We now check every new batch of documents for figures that changed or disagree, and we stop the update if a known answer goes missing.
+
+**Listening is harder than answering.** The hardest part was not Medicaid. It was a phone number. People say "five five five, oh one, two three", pause, and correct themselves. The assistant now reads the number back and saves nothing until it hears a yes.
+
+**Tone is a design decision.** An assistant that agrees with everything is pleasant and useless. One that refuses too much sends people away. We settled on one that is warm, firm about what it cannot promise, and quick to hand over to a person.
+
+## Keeping it running
+
+Each part of the system runs in its own container on a Kubernetes cluster on AWS. Every change to the code runs more than 1,200 automatic tests before it can be merged, and none of them needs the real cloud. After a merge, the app deploys itself.
+
+## What's next, and how to try it
+
+Next come a phone number you can call, an alert that reaches a real care coordinator, and a yearly update of the documents when new limits come out. Today, a call-back request is saved, but it does not notify anyone yet.
+
+The demo is at [voice.careonex.com](https://voice.careonex.com) until grading ends. A full call there needs the code we hand out at our showcase booth.
+
+*CareOneX explains program rules. It does not decide who qualifies, and it is not medical, legal or eligibility advice.*
