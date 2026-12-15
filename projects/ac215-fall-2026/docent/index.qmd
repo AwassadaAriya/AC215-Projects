@@ -1,0 +1,82 @@
+---
+title: "Docent"
+subtitle: "An AI study companion that finds every place your course taught an idea, and takes you straight there"
+description: "Course material is scattered across lecture videos, slides, notes, problem sets and forum posts. Docent answers a student's question from all five, with every point linked to the exact slide, page or video minute, and tracks what each student has mastered."
+author:
+  - name: Justin Wei
+  - name: Mary Guan
+  - name: Nadia Byun
+categories: [LLM, RAG, Vector search, Kubernetes, Education]
+image: cover.jpg
+image-alt: "The Docent logo: a black web of connected dots spreading out of an open red book, above the word Docent, on a white background."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/sumin888/AC215_Docent
+  - text: Demo video
+    icon: play-btn
+    href: https://www.youtube.com/watch?v=NHRMWkJmL20
+---
+
+We have all been there. It is 11 p.m., the problem set is due at midnight, and you are stuck on pointers. You know the professor explained it. You can almost picture the slide. But was it in Tuesday's lecture video, somewhere in the notes, or buried in a forum thread from week three?
+
+You scrub through a two-hour recording and scroll through forum posts. Twenty minutes later you find it, and by then your focus is gone.
+
+As students ourselves, we have lost far too many late nights to this hunt. So we built Docent, a study companion that does the digging for you.
+
+## The problem: the answer exists, but it is scattered
+
+Every course teaches each idea more than once. In Harvard's CS50x, the course we built Docent around, a concept like memory shows up in a lecture video, the slides, the notes, a problem set and the discussion forum. The trouble is that they live in five different places.
+
+A general chatbot can explain pointers, but not the way your professor did, and it cannot show you where its answer came from. Students need their own course, searchable in one place, with every answer tied to the moment it was taught.
+
+## Meet Docent: ask once, see everything your course says
+
+With Docent, you type your question the way you would ask a friend. It pulls the best passage from each of your course's five sources: lecture notes, lecture videos, slides, problem sets and discussion posts. Then it writes a short, clear answer from those passages alone.
+
+Every point comes with a numbered citation. Click one and you land on the exact note section, slide, problem or minute of the lecture where your professor said it. No scrubbing. No guessing. Just the answer, and the proof.
+
+![Docent's Ask view: one answer, five cited sources.](ask.jpg){fig-alt="Docent's Ask page. The question is why does swap need pointers. Below it is a short answer with bracketed citation numbers, then a list of five sources: a Week 4 lecture video at 1:42:52, slides 181 to 182, the lecture notes section on swapping, a forum post and a problem set."}
+
+Staring at a confusing slide? Start from it, and Docent shows you where the same idea appears in the notes, the video and the problem sets. Docent's student model also estimates how well you know each concept and updates after every answer, so your study time goes where it matters most.
+
+![The student model: the chance you know a concept rises with each correct answer.](student-model.jpg){fig-alt="Docent's Student model page. A line chart shows the estimated probability that a student knows a skill, which dips after a wrong answer and then climbs above 0.9 after three correct answers."}
+
+## How it works
+
+Our scrapers collect the course's notes, video transcripts, slides and problem sets. Docent breaks each source into pieces that make sense for it, from note sections to timestamped stretches of video, 6,299 pieces in all.
+
+Each piece becomes a vector, a numeric fingerprint of its meaning, so Docent can match your question even when you phrase it in your own words. It searches every source separately, so hours of video never drown out the one slide that explains it best. Google's Gemini then writes the answer from those passages only. A Bayesian Knowledge Tracing model, trained on more than 4,000 students' answers from a public tutoring dataset, tracks what you have mastered.
+
+![Docent's pipeline, from course materials to the app.](pipeline.png){fig-alt="Flow diagram. Step 1, collect notes, videos, slides, problem sets and posts. Step 2, chunk them into 6,299 pieces. Step 3, retrieve the best passage from each of five sources. Step 4, Gemini writes an answer and cites each source. Step 5, a student model trained on more than 4,000 students tracks mastery. Both feed the Docent app. A band below reads: all on Google Cloud, Kubernetes, automatic tests and quality gates before every release."}
+
+Docent runs on Google Cloud, on a Kubernetes cluster that can add copies of itself when more students show up. Every change is tested automatically and goes live only if it passes our quality checks. The student model retrains itself when its code or data changes, and replaces the live model only if it clears five performance thresholds.
+
+## Results
+
+We wrote 55 test questions, worded the way a student would ask them, and marked the right sources for each. Then we pitted Docent against keyword search, the kind behind most website search boxes.
+
+| Metric | Keyword search | Docent |
+|--------|----------------|--------|
+| A correct source in the top 5 | 96.4% | 100% |
+| How high the first correct result ranks (MRR, 1 = always first) | 0.742 | 0.865 |
+| Share of the relevant formats found per question | 55.3% | 67.7% |
+
+The student model predicts a learner's next answer with an AUC of 0.715, well above a baseline that only knows how hard each concept is (0.616).
+
+We also tried questions from visitors at our showcase. Keyword search drops symbols, so it stumbles on "a pointer with & vs using \*", while Docent answered correctly, with citations. Asked "what is an inceptor?", which CS50 never covers, Docent said so instead of making something up.
+
+For you, that means fewer minutes hunting and more minutes actually learning.
+
+## What we learned
+
+- Search each source separately. Video transcripts were 79% of our pieces and crowded everything else out of the results.
+- Compare models only on the same data. Our first retraining gate compared a 10-skill test model with the full one, which was not a fair test.
+
+## Where we are going next
+
+Docent covers one course today. Next, we want real forum posts from course staff in place of our team-written samples, a student model trained on CS50 students themselves, and personal review sessions: questions on exactly what you have not mastered yet, each linked back to where it was taught.
+
+![Where Docent is heading.](overview.png){fig-alt="Three-step overview. Course materials such as notes, videos, slides and problem sets become one map of concepts, which then becomes a personal review plan for each student."}
+
+Your course already holds every answer you need. Docent helps you find it in seconds.
