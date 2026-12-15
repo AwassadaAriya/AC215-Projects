@@ -1,0 +1,74 @@
+---
+title: "ResearchPulse"
+subtitle: "Spot the AI/ML topics that are about to grow, and see why"
+description: "New AI and machine learning ideas appear every day, but most people notice a topic only once it is already big. ResearchPulse groups Hacker News, arXiv and Hugging Face posts into topics every night, ranks the small ones most likely to grow next week, and explains each with cited papers."
+author:
+  - name: Vica Yu
+    github: Vica1106
+  - name: Esther Li
+    github: Estherisherely
+  - name: Bernice Yuan
+    github: yyuan15
+  - name: Jialing Deng
+    github: jialingd
+categories: [Time series, Forecasting, RAG, LLM, Kubernetes]
+image: cover.jpg
+image-alt: "The ResearchPulse logo, a letter R whose stroke turns into a rising purple wave, next to the words ResearchPulse and Spot emerging AI/ML research before it breaks, on a dark purple background with a dotted line climbing to the right."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/jialingd/AC215_She-nonymous
+---
+
+## Problem
+
+Every day, thousands of new posts and papers about AI appear on Hacker News, arXiv and Hugging Face. Somewhere in that stream are the ideas that will matter next month. But most of us only notice a topic once it is already everywhere, when the early chance to read about it, build on it or choose it as a research project has passed.
+
+ResearchPulse is for people who want to see those topics early: researchers choosing what to work on, students picking a project, and anyone trying to follow where the field is going. It answers two questions: which topics are small now but likely to grow next week, and why are people talking about them?
+
+## Data
+
+We collect only public data: Hacker News stories (not comments), arXiv paper metadata and public Hugging Face metadata. Author names are replaced by salted hashes before anything is stored. A nightly job on Google Cloud adds the newest posts; the archive now holds about 320,000 posts going back to 2023. Every pipeline stage writes a versioned snapshot, so each number we report can be traced to the exact data behind it.
+
+For explanations we built a separate knowledge base of 31,090 papers from NeurIPS, ICML and ICLR (2023–2026).
+
+## Approach
+
+First, we group posts into topics. Each post is turned into a vector with a small sentence model (MiniLM), and similar posts are clustered into about 400 topics with BERTopic, each labelled by its most typical words.
+
+Second, we predict growth. For every topic we build a daily history: how many posts, how many authors, how much discussion, from which sources. An LSTM reads the last 28 days and estimates how likely the topic is to grow at least 1.3 times in the next week. We rank topics by that score.
+
+Third, we explain. For a chosen topic, we retrieve the most relevant papers from the knowledge base and ask Gemini to explain why the topic is rising, citing those papers. Fine-tuning the retrieval model on our paper collection raised how often the right paper comes first from 32% to 41%.
+
+One thing that did not work at first: we waited 30 days for Hacker News votes to settle before counting a post, so the ranking was a month old. We tested waiting 30, 14 and 7 days. Precision stayed at about 0.70, so we now count after 7 days and the ranking is 23 days fresher.
+
+## System architecture
+
+Each part runs in its own container. A nightly scheduler on Google Cloud collects and cleans new posts. A Vertex AI pipeline retrains the topic model and the LSTM every week when there is new data, or when the model code changes. At its end, a validation gate runs six checks, including a minimum precision and a comparison with the model currently served. Only a model that passes is published; otherwise users keep the current one.
+
+The app itself, a React frontend and a FastAPI backend, runs on Kubernetes (GKE) and adds pods when traffic grows. Every change to the code goes through GitHub Actions: tests for every container (87% coverage of the backend), integration tests against the API, then an automatic deployment to the cluster that rolls back if a smoke test fails.
+
+## Results
+
+We tested the model on 467 days it never saw during training. Each day we took its top five topics and checked a week later whether they had grown.
+
+| Method | Share of top-5 topics that grew |
+|--------|------------------------|
+| Random pick | 0.21 |
+| Biggest topics right now | 0.12 |
+| Logistic regression on hand-made features | 0.60 |
+| **ResearchPulse (LSTM)** | **0.68** |
+
+The LSTM's picks grow more than three times as often as random ones. Picking the biggest topics does worse than random: large topics rarely grow another 30% in a week, which is why the model has to read the trend and not just the size.
+
+## Demo
+
+The app has a dashboard of emerging topics, a page per topic with its growth curve and a cited explanation, an assistant you can ask in plain words, and a search to follow any term across the three sources.
+
+![A topic page: its growth curve over three years, the chance to grow, and a Gemini explanation that cites the papers it used.](topic-page.jpg){fig-alt="Screenshot of the ResearchPulse topic page for on-policy distillation. It shows a 95% likely-to-grow score, a bar chart of weekly posts rising sharply in late 2026, and a paragraph explaining why the topic is rising with numbered citations to papers."}
+
+## What we learned
+
+- Freshness matters as much as accuracy. A ranking that is a month old is not useful, even if it is precise.
+- Automate the safety checks, not just the training. The validation gate let us retrain every week without worrying that a bad model would reach users.
+- Small details in production, such as how long a new server takes to start or which model version a cached list belongs to, caused more trouble than the models themselves.
