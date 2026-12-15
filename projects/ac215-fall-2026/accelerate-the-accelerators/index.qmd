@@ -23,7 +23,7 @@ other-links:
 
 A startup accelerator gives a small group of young companies money, mentoring and a few months of focused time. Far more apply than there are places. A round often brings more than a thousand applications for a few dozen spots, and a handful of staff must read them all.
 
-There are too many to read closely, so they get read in arrival order: a venture that applied in the final week gets a skim, a weaker one that applied first gets a careful look.
+There are too many to read closely, so they get read in arrival order: a strong venture that applied in the final week gets a skim, a weaker one that applied first gets a careful look.
 
 **So which ones do you read first?**
 
@@ -52,7 +52,7 @@ Rewriting that rule bought this:
 | Promising ventures found, versus reading in arrival order | 1.56× as many | **1.90× as many** |
 | Gap between the best- and worst-served country | 33 points | **10 points** |
 
-The second row matters most. Under the doubling rule a venture's odds depended on its country: US ventures cleared the bar far more often than ones in Nigeria, Kenya or Uganda, because doubling rewards access to capital. Judging each against its own region closed most of the gap.
+The second row matters most. Under the doubling rule a venture's chances depended heavily on its country: ventures in Kenya, Uganda and Nigeria cleared it far more often than US ones, because doubling is easiest from a small revenue base. A 33 point spread like that says more about our rule than about the ventures. Judging each against its own region cut it to 10.
 
 It opened a smaller one the other way: a fixed dollar bar is easier to clear with more revenue behind you. That trade is a judgement rather than a finding, and ours is written down where anyone can argue with it.
 
@@ -64,7 +64,7 @@ That interview never sees the ranking score. It starts from the founder's six wr
 
 Every proposed question is checked by a second model before the founder sees it.
 
-A reviewer who wants to know more normally emails the founder and waits days for a reply, and the round stalls. Here the founder answers in one sitting. The interview keeps asking until the gaps are closed, and what comes back is a list of claims with the founder's exact words behind each one, together with the gaps it could not close.
+A reviewer who wants to know more normally emails the founder and waits days for a reply, and the round stalls. Here the founder answers in one sitting. The interview asks as many follow-ups as it needs, and what comes back is a list of claims with the founder's exact words behind each one, together with the gaps it could not close.
 
 ![The reviewer's screen after an interview: each line is a finding, with the founder's own words beneath. Shown with our scripted example company.](report.jpg){fig-alt="A screenshot of the reviewer's screen headed What the interview established. Five bullet points each state a claim, with the founder's quoted words in smaller grey text beneath. The third reads that the reported 31-month average tenure is limited by survivorship, quoting the founder saying the company has only been selling for 38 months."}
 
