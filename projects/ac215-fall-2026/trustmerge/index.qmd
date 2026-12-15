@@ -1,0 +1,47 @@
+---
+title: "TrustMerge"
+subtitle: "Knowing when to trust the merge."
+description: "Company records often disagree. TrustMerge combines them into one record, shows the sources behind each fact, and sends uncertain values to a person for review."
+author:
+  - name: Niloofar Karimi
+  - name: Farzin Golkhosh
+  - name: Andrew Russo
+categories: [LLM, Kubernetes, Serverless]
+image: cover.jpg
+image-alt: "Three conflicting company records feed into one merged record, whose fields are routed to acceptance or human review."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/Niloofark/AC215_TrustMerge
+  - text: Demo video
+    icon: play-btn
+    href: https://youtu.be/KsXu1Z13-4U
+---
+
+## One company, three answers
+
+An analyst merging company records finds three names: “Boeing,” “Boeing Commercial Airplanes,” and “The Boeing Store.” In the benchmark data we used, Forbes lists $86.6 billion in revenue, DBpedia lists $35.2 billion, and FullContact leaves revenue blank. All three point to the United States. The country is easy to settle. The revenue difference is more than $50 billion. Are the sources even describing the same part of the business?
+
+We built TrustMerge for teams that face those decisions at scale. It groups records that appear to describe the same company and proposes one value for each field. It keeps the original sources visible so a reviewer can see where a figure came from, compare alternatives, correct a value, or leave it unresolved. We wanted the system to save time on clear cases without treating every guess as a fact.
+
+## How we choose what to trust
+
+We used the Companies task from the University of Mannheim’s [MaDI-Bench](https://github.com/wbsg-uni-mannheim/MaDI-Bench), which provides checked answers we can score against. First, we translate different column labels into shared fields. Google’s Gemini helps when we don’t already have a mapping for a source. Then we standardize values like country names and dates. An open-source tool called Splink scores likely matches so we can group records that refer to the same company.
+
+For each field, rules pick from the values the sources actually gave us. A trained model estimates how likely that pick is to be right, using clues such as source agreement. We also tested Jev and Claude as second opinions, and a voting rule that looked for agreement between methods. Even a good pick can need review: if two revenue figures differ, the reviewer can check whether they cover the same business and time period.
+
+## What the held-out test showed
+
+We picked our method and set its confidence cutoff on validation data. Then we froze those decisions before testing on 100 different companies with 610 graded values. We aimed to accept as many values as possible while keeping the statistical upper bound on the error rate at 5% or less. That bound allows for the fact that a sample can make a method look better than it really is.
+
+Our chosen voting rule accepted 275 values on the test set and got 12 wrong. The observed error rate was 4.4%, but the upper bound was 7.0%. It missed our target. A separate Claude-based experiment accepted 174 values and got two wrong, with an upper bound of 3.6%. That was promising, but we hadn’t picked it before seeing the test results. We treat it as a result to confirm on fresh data, rather than using it to declare success. In the final benchmark run, the app’s confidence model found no cutoff that met the target, so it sent every value to review.
+
+## From a spreadsheet to a reviewable result
+
+In the web app, a visitor can enter a company or upload a CSV, then follow the job as it runs. The review screen shows the proposed values and their sources. Visitors can record decisions and export the resulting table as a CSV. The browser keeps track of which submitted jobs belong to that visitor without asking them to sign in.
+
+The web app and the worker run separately, so a visitor can keep using the app while a large upload is processed in chunks. We deployed the browser app on Google Cloud Run and built a Kubernetes deployment that runs each submission as a separate Job. GitHub Actions checks code changes. Our training workflow uses Google Cloud’s Vertex AI, and a validation step compares a candidate model with the current one before the pipeline can promote it.
+
+## What we learned
+
+An accurate table and a reliable automatic decision are different outcomes. We originally aimed for at most 1% error, but the data couldn’t support that target. When the chosen method also missed 5% on the test set, the app’s review path gave us a way to keep the bar in place. The reviewer still gets a proposed answer and the records behind it. The next step is to see whether we can safely take more work off reviewers’ hands on new kinds of companies.
