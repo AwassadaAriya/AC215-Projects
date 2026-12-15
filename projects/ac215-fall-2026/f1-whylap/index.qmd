@@ -27,11 +27,11 @@ On lap 14 of the 2026 Spanish Grand Prix in Madrid, Kimi Antonelli was second, w
 
 ## What F1 WhyLap does
 
-Before the lights go out, F1 WhyLap gives every driver a chance of winning. It looks at where they qualified, how they have been finishing lately, and how quick their team has been. So you start the race knowing who the favourites are, and by how much.
+Before the lights go out, F1 WhyLap gives every driver a chance of winning, based on where they qualified, their recent results and their team's pace.
 
-Once the race starts, those chances move every lap. Watch a Grand Prix live, or replay any race since 2018, and you can see each driver's line on the chart climb after an overtake or sink after a slow pit stop.
+Once the race starts, those chances move every lap, live or in a replay of any race since 2018: a line climbs after an overtake and sinks after a slow pit stop.
 
-The part we care about most is the reason behind each move. Click on a driver at any lap, and the Why panel tells you in a sentence or two what changed. If you still have questions, you can ask the Race Agent.
+The part we care about most is the reason behind each move. Click a driver at any lap, and the Why panel tells you what changed. Still curious? Ask the Race Agent.
 
 {{< video https://youtu.be/KCs_-agdcdM title="F1 WhyLap demo" >}}
 
@@ -39,9 +39,9 @@ The part we care about most is the reason behind each move. Click on a driver at
 
 We collected official F1 timing data from every Grand Prix since 2018 through FastF1, supplemented by OpenF1 for recent races and live sessions.
 
-We then developed two machine learning models. The pre-race model estimates each driver's chances of winning and finishing on the podium before the start. The in-race model updates predictions after every lap based on track position, gaps between drivers, tyre age, pit stops and recent lap times. To prevent data leakage, both models are trained exclusively on historical data available prior to each race.
+We then built two models. The pre-race model estimates each driver's chance of winning or finishing on the podium. The in-race model updates after every lap using track position, gaps, tyre age, pit stops and recent lap times. To prevent data leakage, both are trained only on races before the one they predict.
 
-We containerized our data pipeline using Docker, built a FastAPI backend and React frontend, and deployed our application using Google Cloud Run and Kubernetes, with automated weekly retraining.
+We containerized the pipeline with Docker, built a FastAPI backend and React frontend, and deployed on Google Cloud Run and Kubernetes, with automated weekly retraining.
 
 ![How WhyLap works.](architecture.png){fig-alt="Diagram with two lanes. The ML pipeline runs Collect, Process, Train and check, Explain, Publish. The serving lane runs Viewer, React app, FastAPI, with the Race Agent and a live runner beside FastAPI."}
 
@@ -57,20 +57,20 @@ Take lap 15 in Madrid. Antonelli's chance of winning jumps from 26% to 76%, even
 
 Sometimes you have your own question, like "Why did Antonelli's chances jump on lap 15?" The Race Agent answers in plain English. It is a language model that works only through a set of read-only tools, which look up the same predictions, laps and explanations the app shows. It never invents a number.
 
-Replays raise a problem: if you are watching lap 30, the Agent must not tell you who wins. Telling a language model "don't spoil the ending" is not reliable, so we don't rely on it. Every tool checks which lap you have reached before it returns anything. Later laps never reach the model, so the model cannot reveal them.
+Replays raise a problem: if you are watching lap 30, the Agent must not tell you who wins. Telling a language model "don't spoil the ending" is not reliable, so every tool checks which lap you have reached before it returns anything. Later laps never reach the model, so it cannot reveal them.
 
-On the separate Race Agent page, where you study a finished race, the gate lifts and you can ask about anything.
+On the separate Race Agent page, for studying a finished race, the gate lifts.
 
 ## How well does it work?
 
-We evaluated our models using the 2025 and 2026 seasons as out-of-sample test data. We used the Brier score as our evaluation metric, where a lower score indicates more accurate predictions.
+We tested our models on the 2025 and 2026 seasons, using the Brier score (lower is better).
 
 | Prediction | Baseline | Baseline Score | WhyLap Score |
 |---|---|---|---|
 | Pre-race (47 races) | Historical win rate by grid position | 0.0270 | 0.0259 |
 | In-race (46 races) | Current race leader wins | 0.0301 | 0.0181 |
 
-Our in-race model reduced prediction error by approximately 40%. Our pre-race model beat the baseline by only about 4%, suggesting that starting grid position alone already captures most of the predictive information. Furthermore, the 2026 regulatory changes may have limited the predictive power of historical data.
+Our in-race model cut prediction error by about 40%. The pre-race model beat the baseline by only about 4%, suggesting that grid position alone already captures most of the signal. The 2026 regulation changes may also have limited what historical data can teach.
 
 ![In-race prediction error by race stage, WhyLap versus the leader rule.](evaluation.png){fig-alt="Bar chart of win prediction error in each quarter of a race. The WhyLap model has lower error than the rule that whoever leads now wins in all four quarters: 25%, 48%, 56% and 12% lower."}
 
