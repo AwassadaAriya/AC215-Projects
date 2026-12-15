@@ -1,0 +1,73 @@
+---
+title: "PolyHistor"
+subtitle: "Harnessing vector search for art exploration"
+description: "Curators start an exhibition with an idea. PolyHistor takes a short prompt and searches 12,534 paintings by shared concepts and appearance; a team of AI agents proposes an exhibit with a visual map of the themes that connect them."
+author:
+  - name: Alex Idarraga
+  - name: Benedict Tan
+  - name: Kyle Calder
+  - name: Moksha Poladi
+  - name: Andrew Tang
+categories: [LLM, RAG, Computer vision, Kubernetes]
+image: cover.jpg
+image-alt: "PolyHistor's map of the exhibit for the brief 'The modern city, 1860–1930': paintings by Morisot, Monet, Seurat, Cassatt, Caillebotte and Renoir in circles, joined by lines to the themes that connect them."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/aidarrag/AC215_PolyHistor
+  - text: Demo video
+    icon: play-btn
+    href: https://drive.google.com/file/d/1d2IrjXzSqqtKykzifYQzb6vl8OlEoX0Z/view
+---
+
+## AI for Art
+
+For most of human history, experiencing 2D art meant going to the place with a physical work, likely even the original, and laying eyes on it. The internet and search engines have altered this reality beyond recognition. We would argue that even with this major gain in accessibility, for the naive art historian or casual enthusiast, finding art outside of one's sphere of knowledge still remains difficult. These limits of time and space apply even for the experienced museum curator: the body of art produced by humanity is a trove of creation and experience beyond what one person can conceptualize. Thus, *inverted index* searching is simply not an ideal way to find art you are looking for, unless you know *exactly* what you want.
+
+Faced with this, we have made a tool for the person who does not know *exactly* what they want. Inverted index search is searching for art by keyword — "impressionist", "mid-century", "oil medium" — which has major limitations compared to the modern *vector index* search. By encoding pictures, words, and other ideas as vectors of numbers and learning the relationships between them, they can be projected into a shared space to search through. This is akin to having needed to flip through a file cabinet of paintings, versus now being able to spread them all out in a circle around you in a big room. Mathematically, assuming the relationships are learned well, this means that the numeric vector for Caravaggio's *David with the Head of Goliath* will be quite similar to that of *Medusa*. Adding in text means that the City of Rome, Flaminio Ponzio, and also, Michael Ondaatje, will be close by as well. Combined with AI Agents, this method gives us a powerful framework to form connections across distant pieces of knowledge.
+
+## Exploring
+
+![From a prompt to an exhibit](flow.png){fig-alt="Diagram of three steps. Brief: type an idea for a show, pick lenses, size and years. Running: a progress line for each finished stage, two to three minutes. Review and refine: the exhibit, the graph of themes, and why each painting is there. Arrows lead back from the third step: remove, add, swap or keep paintings; refine with a sentence of feedback; or start a new brief."}
+
+We made a simple frontend for a user to take advantage of this engine.
+
+**1. Write a prompt:** Type an idea for an exhibition and press [Generate]; this can be any text input which will be interpreted to recover paintings.
+
+**2. Watch progress:** Four agents research the brief at once with a progress line as each stage finishes. Each agent handles a specific aspect of connection between artwork (visual themes and techniques, historical context, etc.).
+
+**3. Review the exhibit:** The paintings come back as a grid, under the themes the agents found.
+
+![The exhibit for "The modern city, 1860–1930"](exhibit.jpg){fig-alt="Screenshot of PolyHistor for the brief 'The modern city, 1860 - 1930'. Under a box for telling the curator what to change are sixteen theme labels, marked artists, historical, literary or visual, and a grid of ten paintings with title, artist and year, among them Monet's Arrival of the Normandy Train and Caillebotte's Paris Street; Rainy Day."}
+
+**4. Explore the connections graph:** Click on paintings or themes in the graph to find connections between the different lenses. Use the filters to view the contributions and connections from only a few of the lenses.
+
+**5. Delve deeper:** Click a painting to see why it's there, what each lens returned about it, and the evidence behind each claim.
+
+![Why Seurat's "A Sunday on La Grande Jatte" made the cut, through four lenses.](painting.jpg){fig-alt="Screenshot of a painting's detail view. A graph has Seurat's painting at its centre, joined by coloured lines to themes on a ring around the exhibit. Below, under 'Why it's here', is one sentence, then a reason from each of four lenses: historical, artists, literary and visual."}
+
+**6. Refine:** Swap, add or keep paintings, or type a note like "more Dutch painters", and the curator revises the exhibit.
+
+## Under the Hood: The Data
+
+- **Sources:** 1,874 public-domain paintings from the Art Institute of Chicago's open API, plus 10,660 from WikiArt. Data is version controlled on our GitHub repo.
+- **Descriptions:** Where WikiArt had none, we generated paragraph-long visual descriptions using open-weight Gemma models (marked as generated).
+- **Tags:** Claude Haiku models were used to tag every painting with subjects, themes, mood and period.
+
+## Under the Hood: Search and Agents
+
+![How one brief becomes an exhibit, and how the data behind it is built.](architecture.png){fig-alt="Diagram in three rows. Each brief, two to three minutes: a typed brief goes to four lens agents running in parallel on Claude Haiku (visual, artist, historical, literary), then to a curator agent on Claude Opus, then through code checks with one retry and a rule, and becomes the exhibit on the page. The lenses' tools: a search API over 12,534 paintings, by look with CLIP and FAISS and by text with bge and ChromaDB, and Wikipedia. Once per data version: paintings from the Art Institute of Chicago and WikiArt are cleaned, described and tagged, the indexes are built, and the data is versioned with DVC in a Google Cloud bucket."}
+
+- **Searching by look and by meaning:** CLIP, a model that understands images and text together, turns every painting into a vector, so "rain on a city street at night" finds paintings that look like that. A text model, bge, does the same for descriptions, stored in ChromaDB. Reciprocal Rank Fusion merges the two lists, so paintings both agree on rise to the top.
+- **Four lenses:** Four agents on Claude Haiku each research the brief from one angle: visual, artist, historical and literary. Their tools search the collection, open a painting to look at it, find look-alikes, and read Wikipedia.
+- **One curator:** A single Claude Opus call reads everything the lenses found and builds the exhibit: sections, picks and a reason for each. Plain code checks the answer, with one retry and then a simple rule, so there is always an exhibit.
+
+## Deployment, CI, and Scaling for the Technical Curator
+
+- **Deployment (Containers):** The page, the agents and the search API each run in a Docker container; the 'make run' command starts the app.
+- **Cloud Deployment (Kubernetes):** In the cloud, the app runs on Google Kubernetes Engine.
+- **For future updates (CI/CD):** Every pull request runs GitHub Actions; a merge to the main branch marked `/deploy-app` deploys.
+
+## Impact
+
+We hope that this can be a tool to broaden art appreciation. It may be that this tool exposes some to new artists and art, and for others, it broadens their appreciation of the context in which art was made and interpreted over time.
