@@ -1,0 +1,130 @@
+---
+title: "PawGuide"
+subtitle: "Small observations, better-informed puppy care."
+description: "Take a photo, track your puppy's digestive health, and ask questions informed by veterinary literature and your puppy's health history. PawGuide brings these capabilities together in one personalized AI-powered application."
+
+author:
+  - name: Yvonne Qiu
+    github: yvonneqiu233
+    linkedin: yinong-yvonne-qiu-655a18258
+  - name: Cindy Liu
+  - name: Christina Wang
+
+categories: [Computer vision, LLM, RAG, Vector search, Kubernetes]
+
+image: cover.jpg
+image-alt: "A close-up photograph of my friend Hannah's dog Winter"
+
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/yvonneqiu233/AC215_noname
+  - text: Demo video
+    icon: play-btn
+    href: https://youtu.be/nfFeCVldiCU
+---
+
+
+## Is my puppy feeling okay?
+
+Imagine bringing home your first puppy. One morning, you notice that its stool looks softer than usual. Is it related to a recent dietary change? Has this happened before? Should you contact a veterinarian?
+
+You search online, find conflicting explanations, and struggle to remember what happened a few days ago.
+
+Puppies cannot tell us how they feel, and individual observations rarely provide the complete picture. We built PawGuide to help owners connect these observations, understand changes over time, and access relevant veterinary information.
+
+## Our solution: from a photo to personalized guidance
+
+PawGuide combines three capabilities within a single application:
+
+- **Track daily health.** Record health observations and review previous check-ins.
+- **Upload a photo.** Classify stool images to document digestive changes more consistently.
+- **Ask your AI assistant.** Receive responses informed by veterinary literature and your puppy's recent health history.
+
+Imagine that your puppy has experienced soft stool for several days. Instead of describing every previous observation again to a general-purpose chatbot, you can ask PawGuide what to monitor using your puppy's saved health records.
+
+![PawGuide's daily health journal and historical check-ins.](app-demo.jpg){fig-alt="PawGuide's interface showing Mochi's care journal, previous check-ins, and daily health observations."}
+
+## Behind the AI: our data
+
+Our image dataset draws on [published canine stool classification research](https://pmc.ncbi.nlm.nih.gov/articles/PMC10215312/). We retained 1,617 of 1,623 images after removing conflicting labels and used grouped splitting to reduce data leakage. The four categories are Normal, SoftPoop, Diarrhoea, and LackOfWater.
+
+Our RAG knowledge base combines three reference books:
+
+- [*Dog Owner's Home Veterinary Handbook*](https://doi.org/10.1002/9781118269299)
+- Bishop Ranch Veterinary Center's [*Puppy Health & Training Handbook*](https://www.webvets.com/viewer.html?open_file=puppy_book_2019_rtp.pdf)
+- Royal Canin's [*Puppy Care Guide*](https://my.royalcanin.com/UserFiles/Digital%20Assets/Start-of-Life/SOL%2023/SOL%20-%20Puppy%20Care%20Guide.pdf)
+
+We also incorporate online veterinary articles from the [Merck Veterinary Manual](https://www.merckvetmanual.com/), using a curated source list of 211 dog-related articles.
+We preserve source metadata for citations and use [Data Version Control (DVC)](https://dvc.org/) for reproducibility. Source materials remain subject to their respective copyright and usage terms.
+
+## How it works
+
+**Teaching AI to recognize stool consistency.** We selected [ResNet-18](https://arxiv.org/abs/1512.03385) as a lightweight architecture that balances classification performance with inference costs. Trained using Google Vertex AI, the model predicts stool categories from uploaded photographs, allowing results to be saved alongside health observations.
+
+**Answering from veterinary evidence.** Language models can generate convincing but unsupported answers. To address this limitation, we use [retrieval-augmented generation (RAG)](https://arxiv.org/abs/2005.11401).
+
+We processed veterinary literature into 8,123 passages, generated embeddings using [MiniLM](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), and stored them in ChromaDB for semantic search.
+
+Our initial retrieval pipeline sometimes returned insufficient evidence. We introduced evidence evaluation, retrieval retries, and faithfulness checks to reduce unsupported claims.
+
+PawGuide calculates changes in historical health records using deterministic Python functions. Google's Gemini combines these observations with retrieved veterinary information to generate personalized responses with citations. When evidence is insufficient, a safe fallback can provide a factual record summary without unsupported medical interpretation.
+
+![Illustrative computer vision and personalized RAG pipelines.](ai-pipeline.jpg){fig-alt="Conceptual workflow showing stool classification, veterinary knowledge retrieval, puppy health history, and personalized response generation."}
+
+## From models to a working application
+
+Building two machine learning components was only the beginning. We also needed to make them work together reliably.
+
+Our Streamlit interface communicates with a FastAPI backend, which coordinates independent computer vision and RAG services. Structured health records are stored in Cloud SQL and uploaded images in Google Cloud Storage, ensuring persistence across container restarts.
+
+We packaged our services using Docker, initially deployed them on Google Cloud Run, and subsequently migrated to Google Kubernetes Engine (GKE), enabling independent service scaling.
+
+GitHub Actions automates component and integration testing, image builds, and deployment. When relevant training inputs change, our pipeline retrains the image classifier on Vertex AI. Candidate models must pass a validation threshold before approval. Approved updates are deployed to Kubernetes and checked through post-deployment tests.
+
+![PawGuide's cloud-based system architecture.](architecture.jpg){fig-alt="GKE serving architecture showing the public load balancer, Streamlit frontend, FastAPI backend, vision and RAG services, Gemini, Cloud SQL, Cloud Storage, and ChromaDB."}
+
+## Does it work?
+
+Our evaluation focused on machine learning performance and application reliability.
+
+| Evaluation metric | Result |
+|---|---:|
+| Reference vision model: validation macro-F1 | 78.36% |
+| Reference vision model: test macro-F1 | 71.48% |
+| Veterinary knowledge passages | 8,123 |
+| Automated component tests | 398 |
+| Backend line coverage | 93.52% |
+| Frontend line coverage | 92.12% |
+| RAG API line coverage | 100% |
+| Vision serving line coverage | 100% |
+
+Macro-F1 gives equal importance to each stool category. Vision performance refers to our reference model, while new models must achieve a validation macro-F1 of at least 0.75. Component test results come from separate recorded runs.
+
+In a small ten-question development evaluation, sufficient retrieval evidence increased from eight to nine questions after pipeline improvements. We also demonstrated persistent cloud storage, automated deployment, and manual Kubernetes replica scaling.
+
+These results demonstrate technical feasibility, but do not establish clinical reliability.
+
+## Demo
+
+Our demonstration presents the technical architecture and walks through health tracking, stool classification, and personalized questions.
+
+{{< video https://www.youtube.com/watch?v=nfFeCVldiCU >}}
+
+## What we learned
+
+- **Personalization needs history.** Individual observations become more informative alongside previous records.
+- **Evidence matters.** Retrieval and validation mechanisms make AI responses more traceable.
+- **Engineering matters as much as modeling.** Reliable infrastructure and automated testing are essential to building usable applications.
+
+## Why it matters
+
+PawGuide makes health observations easier to record, interpret, and discuss with veterinary professionals.
+
+Future work includes secure user accounts, cross-device access, vaccination and medication reminders, larger training datasets, veterinary validation, and automated scalability.
+
+PawGuide is a course prototype, not a diagnostic tool. Our goal is not to replace veterinarians, but to help owners better understand their puppies, one observation at a time.
+
+## Acknowledgments
+
+We thank the Harvard AC215 teaching staff for their guidance and feedback, and the researchers and veterinary information providers whose resources supported our project.
