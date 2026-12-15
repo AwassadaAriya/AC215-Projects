@@ -3,7 +3,8 @@ title: "ResearchPulse"
 subtitle: "Spot the AI/ML topics that are about to grow, and see why"
 description: "New AI and machine learning ideas appear every day, but most people notice a topic only once it is already big. ResearchPulse groups Hacker News, arXiv and Hugging Face posts into topics every night, ranks the small ones most likely to grow next week, and explains each with cited papers."
 author:
-  - name: Haoyang Yu
+  - name: Vica Yu
+    github: Vica1106
   - name: Esther Li
     github: Estherisherely
   - name: Bernice Yuan
