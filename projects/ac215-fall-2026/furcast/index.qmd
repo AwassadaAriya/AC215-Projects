@@ -30,17 +30,26 @@ Even after you pick a profile, there’s work to do. Someone has to sort through
 
 ## Our solution puts photos and forecasts together
 
-Consider Milo, a fictional dog arriving at the shelter. A staff member uploads his photos. FurCast suggests a cover, then uses that picture to suggest possible breeds. The staff member can change either choice before filling in details about Milo.
+Meet Bruno, a four-month-old puppy in our demo. A staff member uploads two photos. FurCast suggests a cover using a model trained on online engagement scores from PetFinder’s Pawpularity dataset. A photo that attracts clicks might give a poor sense of Bruno’s size, so staff can choose another picture.
 
-![Two photos tie at 44 out of 100. Staff can choose which one to feature.](intake.png){fig-alt="The photo upload screen marks the first of two puppy photos as the suggested cover and shows the same score for both."}
+The breed suggestion shows why that freedom matters. From Bruno’s cover photo, the model suggested Yorkshire Terrier with just 34% confidence. The staff member edited the breed field to German Shepherd. FurCast keeps the original suggestion visible so staff can see where the two differ.
 
-The photo model learned from online engagement scores in PetFinder’s Pawpularity dataset. A picture that attracts clicks might give a poor sense of Milo’s size. His caregiver might prefer a photo of him standing next to a familiar object.
+A staff member also noted that Bruno walks well on a leash. Gemini can use details like that to draft an adoption bio. If the service is unavailable or the draft fails our checks, FurCast offers an editable template.
 
-Using details the staff member confirms, Gemini can draft a short adoption bio. If that service is unavailable or the draft fails our checks, FurCast offers an editable template. Staff review the description and publish Milo’s record.
+![Staff can check Bruno’s details and revise his bio before publishing.](intake.png){width=75% fig-alt="Bruno’s review screen shows two photos, an edited breed field, behavior notes, and an editable draft that mentions his leash manners."}
 
-On the dashboard, staff can sort animals by their chance of adoption in the next 30 days or by how much longer they might stay. Why show both? Milo could have a low chance of adoption and still leave tomorrow if his owner comes to pick him up.
+Once staff publish Bruno’s record, the dashboard shows a **66% chance of adoption in the next 30 days** and an estimated **20 days left in care**. Staff can sort the list by either forecast. The order can change depending on which question they ask.
 
-![Staff can compare time already spent in care with the forecast for the days ahead.](dashboard.png){fig-alt="The dashboard lists two animals with adoption chances of 35 and 52 percent and estimated remaining stays of 14 and 12 days."}
+<style>
+#bruno-dashboard {overflow: hidden;}
+#bruno-dashboard img {width: 121.62%; max-width: none; margin-left: -21.62%;}
+</style>
+
+::: {#bruno-dashboard}
+![Bruno has the highest adoption chance of the three animals shown and the longest estimated stay.](dashboard.png){fig-alt="Bruno’s open profile appears beside a table showing estimated remaining stays of 20 days for Bruno, 13 for Luna, and 12 for Mimi."}
+:::
+
+How can both be true? A pet with a lower chance of adoption could still leave tomorrow if an owner comes to pick them up. That’s why we estimate time until any departure separately.
 
 ## Our technical approach to two different forecasts
 
@@ -58,4 +67,4 @@ We [tested a newly trained model](https://github.com/schen0320/AC215_FurCast/blo
 
 At intake, the model reduced that error by about **28 percent**. Among the 192 stays still underway on day 30, the improvement shrank to **about 5 percent**. The forecasts added less information for the very animals we hoped to help most.
 
-For Milo, a useful first step might be a caregiver noticing that his profile needs a clearer picture. We haven’t measured whether using FurCast shortens stays. We’d like to ask shelter teams which profiles they would revisit, compare their choices with the dashboard, and study disagreements. Those conversations could reveal what the records miss and where patterns learned in Austin fail to carry over to another shelter.
+If Bruno were still waiting a month later, we’d want his caregiver to revisit his profile and ask what they’ve learned about him since intake. We haven’t measured whether using FurCast shortens stays. We’d like to ask shelter teams which profiles they would revisit, compare their choices with the dashboard, and study disagreements. Those conversations could reveal what the records miss and where patterns learned in Austin fail to carry over to another shelter.
