@@ -67,7 +67,7 @@ The probe missed local edits, though: it caught 17% of the inpaintings. So we fi
 with small LoRA adapters on FraudBench plus our local edits. The model scores 224-pixel crops
 at the photo's own resolution and returns a heatmap of the suspicious areas.
 
-![The fine-tuned CLIP flags an AI fake and marks where it looks edited.](app.jpg){fig-alt="Screenshot of the RefundLens result page. On the left, a photo of a black watch strap tinted red by the CLIP heatmap, with two small boxes around the most suspicious spots. On the right, a green Check complete light, a red box that says Likely edited or AI-generated with a 96 percent chance it was edited, and How we checked: file check unsure, quick AI check edited, AI second opinion edited."}
+![The fine-tuned CLIP flags an AI fake and marks where it looks edited.](app.jpg){fig-alt="Screenshot of the RefundLens result page. On the left, a photo of an open bag with a tear in its grey lining; the CLIP heatmap tints the tear red and a small box marks it. On the right, a green Check complete light; a note that this is a sample photo whose tear, about 2% of the picture, was made by AI and pasted in; the three steps that ran, file check, fine-tuned CLIP and Gemini second look; a red box that says Likely edited or AI-generated with a 93 percent chance it was edited; and How we checked: file check unsure, quick AI check edited, AI second opinion edited."}
 
 **The agent.** The deployed detector runs as a cascade, cheapest check first, so most photos
 never reach the large model.
@@ -115,7 +115,7 @@ The video shows a merchant checking photos. A file with an AI label is flagged a
 a photo without a label goes to CLIP and, if CLIP is unsure, to Gemini. It also shows a merge
 to `main` that redeploys the app on Kubernetes.
 
-![](tour.png){fig-alt="Three screenshots of the RefundLens app. 1, Upload or try a sample: the start page with a passcode box for the live demo and three sample photos that work without one. 2, An AI fake: a watch strap photo tinted red by the CLIP heatmap, judged likely edited or AI-generated at 96%, with CLIP and Gemini both saying edited. 3, A real tear: a photo of a torn sticker judged looks genuine at 0%; CLIP was sure, so Gemini was never called."}
+![](tour.png){fig-alt="Three screenshots of the RefundLens app. 1, Upload or try a sample: the start page with a passcode box for the live demo and three sample photos that work without one: a torn bag lining, a hole in a straw hat and a frayed shirt cuff. 2, An AI fake: a bag whose torn lining was added by AI, the tear marked by the CLIP heatmap, judged likely edited or AI-generated at 93%, with CLIP and Gemini both saying edited. 3, A real hole: a photo of a straw hat with a hole in its crown judged looks genuine at 0%; CLIP was sure, so the Gemini step shows Not needed."}
 
 ## What we learned
 
