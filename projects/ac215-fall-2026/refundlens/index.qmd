@@ -1,0 +1,130 @@
+---
+title: "RefundLens"
+subtitle: "Spotting refund-claim photos whose damage was added by AI"
+description: "Online sellers refund damaged goods based on a customer's photo, and AI image editors now make fake damage easy. RefundLens checks a refund photo in about a minute and tells the merchant, in plain words, whether it looks edited and why. On held-out test photos it catches 98.5% of AI fakes while flagging 2.7% of real damage photos."
+author:
+  - name: Yiwen Zhou
+    github: yiwen37
+  - name: Weilun Wang
+    github: weilunwa
+  - name: Xinyu Wang
+    github: xinyuwang8
+  - name: Fuyu Guo
+    github: fyGuo
+categories: [Computer vision, Fine-tuning, LLM, Kubernetes]
+image: cover.jpg
+lightbox: true
+image-alt: "The RefundLens logo and tagline beside a photo of a watch strap under a red heatmap, with the verdict Likely AI-edited, 96%."
+other-links:
+  - text: Demo video
+    icon: play-btn
+    href: https://drive.google.com/file/d/12oRrmp_XVloTNTNs-NGqugV3ttTYiSY9/view?usp=sharing
+---
+
+::: {#contents .my-4 role="navigation" aria-label="Article contents"}
+**On this page**
+
+[How it works](#how){.btn .btn-outline-primary .rounded-pill .mb-2 .me-1 .px-3 .py-2}
+[Architecture](#architecture){.btn .btn-outline-primary .rounded-pill .mb-2 .me-1 .px-3 .py-2}
+[Results](#results){.btn .btn-outline-primary .rounded-pill .mb-2 .me-1 .px-3 .py-2}
+[See the app](#demo){.btn .btn-outline-primary .rounded-pill .mb-2 .me-1 .px-3 .py-2}
+:::
+
+## Problem
+
+When a package arrives broken, online stores ask for a photo of the damage, often the only
+evidence a merchant sees before refunding. Image generators can now add a convincing crack,
+dent or stain to an intact product in seconds.
+
+A merchant cannot check every photo closely. RefundLens is a second pair of eyes: upload
+the photo, and within about a minute it says whether the photo looks edited or AI-generated,
+how sure it is, and what it checked. The merchant still makes the decision.
+
+## Data
+
+- **FraudBench** (CC BY-NC-SA 4.0): 7,928 images. They are real Amazon-review damage photos
+  and the same photos edited by six image generators, split 70/15/15 by source photo.
+- **Shortcuts we removed.** 83% of the fakes carry an "AI-generated" label in the file, most
+  fakes are PNG while the real photos are JPEG, and the real photos share one size. We train on a
+  harmonized copy without these cues, so the model has to read the pixels.
+- **Local edits.** Real fraud often changes one small area, so we generated about 700 FLUX.1 Fill inpaintings on Vertex AI GPUs and about
+  5,100 "paste-back" edits, each with a real control photo.
+- Each data version is named by its checksum, stored in Cloud Storage and recorded with every run.
+
+## Approach {#how}
+
+**What did not work.** We started with vision-language models used zero-shot. Qwen3-VL 8B,
+reasoning step by step, was right on 45% of the test photos. Always answering "AI" would have
+scored 73%. A cascade of small models and the file's AI label helped, but anyone can strip the label.
+
+**What did.** We compared linear probes on frozen image encoders. CLIP ViT-L/14's middle
+layers worked best: they still keep the low-level texture where generator artifacts appear.
+The probe missed local edits, though: it caught 17% of the inpaintings. So we fine-tuned CLIP
+with small LoRA adapters on FraudBench plus our local edits. The model scores 224-pixel crops
+at the photo's own resolution and returns a heatmap of the suspicious areas.
+
+![The fine-tuned CLIP flags an AI fake and marks where it looks edited.](app.jpg){fig-alt="Screenshot of the RefundLens result page. On the left, a photo of an open bag with a tear in its grey lining; the CLIP heatmap tints the tear red and a small box marks it. On the right, a green Check complete light; a note that this is a sample photo whose tear, about 2% of the picture, was made by AI and pasted in; the three steps that ran, file check, fine-tuned CLIP and Gemini second look; a red box that says Likely edited or AI-generated with a 93 percent chance it was edited; and How we checked: file check unsure, quick AI check edited, AI second opinion edited."}
+
+**The agent.** The deployed detector runs as a cascade, cheapest check first, so most photos
+never reach the large model.
+
+![](cascade.png){fig-alt="Diagram titled Three checks, cheapest first. A refund photo goes to check 1, the file label: if the file says it was made by AI it is flagged at once and no model runs; labels are easy to strip, so otherwise checking continues. Check 2, the fine-tuned CLIP, scores every photo at full resolution in about 0.65 seconds on CPU and marks suspicious areas; if it is sure, that is the answer. Check 3, Gemini 3 Flash, gives a second opinion only when CLIP is unsure, about 1 in 5 photos, and its score is averaged with CLIP's. The output is a verdict with evidence: a score, what was checked and a heatmap, and the merchant decides. Below: 0.36 dollars per 1,000 photos checked, 18.6% of test photos reach Gemini, and CLIP scores between 0.02 and 0.98 count as unsure."}
+
+## System architecture {#architecture}
+
+![](architecture.png){fig-alt="Architecture diagram in three lanes. Online: the merchant's browser reaches, over HTTPS, a Next.js page and a FastAPI API on Google Kubernetes Engine Autopilot; the API is reachable only inside the cluster. The API calls the agent on Cloud Run, which runs the file-label check, then the fine-tuned CLIP service on Cloud Run for a score and heatmap, then Gemini on Vertex AI if CLIP is unsure; Cloud Run scales to zero. Offline: FraudBench's 7,928 photos are cleaned and split, local edits are generated with FLUX.1 Fill and paste-backs, and everything is versioned in Cloud Storage; a Vertex AI pipeline trains CLIP with LoRA, logged to W&B, passes a gate that it is no worse than production on every rule, and deploys through the Model Registry to Cloud Run. Automation with GitHub Actions: a pull request must pass lint and tests on every component with at least 70% coverage; a merge to main rebuilds only what changed, deploys it to GKE by image digest and health-checks it; changed model code runs a smoke test of the pipeline on Vertex AI. No cloud keys are stored in GitHub."}
+
+The page and the API run on Kubernetes; the models run on Cloud Run, which scales them to zero
+when idle. A retrained model replaces the live one only if it is no worse on every check.
+
+## Results {#results}
+
+We fixed the agent's settings on validation photos and wrote the analysis plan down before
+scoring the test split once. Below are the results on 1,102 FraudBench test photos, with the
+AI label stripped. A detection counts at the threshold that flags 5% of real damage photos.
+
+::: {.panel-tabset}
+
+### Chart
+
+![](results.png){fig-alt="Results chart titled RefundLens catches 98.5% of AI fakes: the share of fakes caught when 5% of real damage photos are flagged, with file labels stripped. On FraudBench test, 1,102 photos: our earlier agent 17.4%, Gemini alone 23.5%, fine-tuned CLIP 97.8%, RefundLens 98.5%. On local edits, 798 fakes: FLUX.1 Fill inpaintings, CLIP alone 86.7% and RefundLens 91.4%; paste-backs, CLIP alone 93.8% and RefundLens 97.0%. Below: AUROC 0.998 on FraudBench test, 2.7% of real damage photos flagged, and 3 times cheaper than our earlier agent, 0.36 versus 1.16 dollars per 1,000 photos."}
+
+### Table
+
+| Detector | AUROC | Fakes caught |
+|---|---|---|
+| Gemini alone | 0.835 | 23.5% |
+| Our earlier agent (Qwen → Gemini) | 0.777 | 17.4% |
+| Fine-tuned CLIP alone | 0.998 | 97.8% |
+| **RefundLens agent (CLIP → Gemini)** | **0.998** | **98.5%** |
+
+:::
+
+On FraudBench, Gemini adds nothing measurable to CLIP. Where it helps is local edits: the
+agent catches 91.4% of the inpaintings (CLIP alone: 86.7%) and 97.0% of the paste-backs
+(93.8%) without more false alarms. It costs about $0.36 per 1,000 photos, a third of our
+earlier agent.
+
+## Demo {#demo}
+
+The video walks through the project: the problem and results, the architecture and the
+agent's three checks, a live demo, and the two data problems we had to solve. In the demo, a
+merchant uploads a photo of a water bottle; all three checks run, and RefundLens judges it
+genuine.
+
+![](tour.png){fig-alt="Three screenshots of the RefundLens app. 1, Upload or try a sample: the start page with a passcode box for the live demo and three sample photos that work without one: a torn bag lining, a hole in a straw hat and a frayed shirt cuff. 2, An AI fake: a bag whose torn lining was added by AI, the tear marked by the CLIP heatmap, judged likely edited or AI-generated at 93%, with CLIP and Gemini both saying edited. 3, A real hole: a photo of a straw hat with a hole in its crown judged looks genuine at 0%; CLIP was sure, so the Gemini step shows Not needed."}
+
+## What we learned
+
+- **Audit the dataset before the model.** Our first strong results came from file metadata
+  and format, not from the pixels.
+- **A small specialized model beat large general ones.** The fine-tuned CLIP beat every
+  vision-language model we tried, at a fraction of the cost.
+- **Freeze the plan, then test once.** Writing the comparison down in advance kept us
+  honest when the agent turned out to add nothing over CLIP on FraudBench.
+
+## Acknowledgments
+
+Thanks to Pavlos Protopapas and the AC215 teaching staff, and especially to Raima, our
+teaching fellow, for guidance at every milestone; and to the FraudBench authors for releasing their dataset. The photos in the cover
+and the screenshots are FraudBench samples (CC BY-NC-SA 4.0).
