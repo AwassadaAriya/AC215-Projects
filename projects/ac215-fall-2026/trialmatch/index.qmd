@@ -8,7 +8,8 @@ author:
   - name: Jiaxi Liu
   - name: Xuyang Sun
   - name: Yixiao Chen
-categories: [Healthcare, RAG, LLM, Fine-tuning, Kubernetes]
+categories: [Healthcare, RAG, LLM, Fine-tuning]
+date: ""
 image: cover.jpg
 image-alt: "A heartbeat traces a green wireframe heart beside the TrialMatch tagline, “Find clinical trials. Check the evidence.”"
 other-links:
