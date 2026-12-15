@@ -1,0 +1,70 @@
+---
+title: "Crossed Out, Not Lost"
+subtitle: "A document reader that notices which words were crossed out, and asks a person when it isn't sure"
+description: "Text recognition reads crossed-out words as if they still count, so corrections in old records come back wrong. We built a web app that finds struck-through words in scans and photos, returns clean text with every deletion recorded, and sends only the words it is unsure of to a human reviewer."
+author:
+  - name: Niles Liu
+    github: niles-liu
+  - name: Vivian Liu
+    github: vliu5163
+  - name: Wilson Zhu
+    github: wilmason
+categories: [Computer vision, Fine-tuning, Kubernetes, Serverless]
+image: cover.jpg
+image-alt: "A document icon with a magnifying glass over a line of text that has a red line struck through it."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/niles-liu/AC215_CrossedOutNotLost
+  - text: Demo video
+    icon: play-btn
+    href: https://drive.google.com/file/d/1ME9ZxkyLey5rrN3WtSDL1IQflzVd3cmq/view?usp=share_link
+---
+
+## Problem
+
+Look closely at almost any old logbook, ledger or draft and you'll find corrections. Someone wrote a value, crossed it out and wrote the right one next to it. A person reading the page knows right away that the crossed-out word doesn't count.
+
+Software usually doesn't. Standard text recognition (OCR) reads every mark on the page, struck-out words included, and passes them along as if they were current. When archives digitize millions of pages, those errors quietly enter the record. A temperature someone corrected in 1946 can come back wrong in 2026.
+
+## What we built
+
+You upload a scan or a photo. The app reads the page, finds the words that were crossed out, and gives back clean text with the deleted words removed, a marked-up version with them shown struck through, and a record of every decision: which words were removed, and who decided: our detector or a human reviewer.
+
+The most important design choice was admitting the machine can't always tell. A faint line through a word might be a strike, or an underline from the row above. So the app splits words into two groups: when it's confident, it decides on its own; when it isn't, it sends the word to a person. On one of our sample pages, 39 of 214 words needed a human look: about one in five, not the whole page.
+
+![The review screen: each uncertain word is boxed on the real scan, and the reviewer answers with one key.](review.png){fig-alt="Screenshot of the review screen, showing a scanned page with boxes around flagged words and a panel with buttons to mark a word as struck, not struck, or edited."}
+
+Each uncertain word appears on the real scan: press **Y** if it's crossed out, **N** if it isn't, or **E** to correct it, and the next word slides into view. Early testers found the pages too small to read, so the page now zooms and pans like an online map.
+
+## Benchmarking: a small package against frontier AI
+
+The detector behind the app is [pdf-strikethrough-detect](https://pypi.org/project/pdf-strikethrough-detect/) 0.14.2, an open-source package developed by Niles. It finds strikethroughs from the geometry of horizontal lines that cross a word's pixels, and adds a small neural network (a CNN) to judge the doubtful cases.
+
+We tested it against today's most capable AI models on 51 pages of US Senate bills, where Congress marks deleted text with a strikethrough. The bills were published after every model's training cutoff, so no model could have seen them before.
+
+| System | Struck words missed | Cost per 1,000 pages | Seconds per page |
+|--------|--------------------:|---------------------:|-----------------:|
+| pdf-strikethrough-detect, reading the PDF | 0% | under $0.01 | 0.02 |
+| pdf-strikethrough-detect, reading a scan | 2.5% | $0.10 | 6 |
+| Claude Opus 5.5 | 0% | $14.42 | 11 |
+| GPT-6 Astra | 0% | $49.38 | 55 |
+| Gemini 4 Argon | 0.2% | $81.83 | 161 |
+
+The best AI models are about as accurate, but they cost over a hundred times more and run two to twenty-five times slower. For an archive with millions of pages, that's the difference between a rounding error and a real budget line.
+
+### A caveat: handwriting
+
+The package was built for print: on handwritten pages it missed **96.4%** of strikes, against 12.3% for the best AI model. Our fine-tuned version caught 345 of 384, five short of the bar we set before training, so we didn't ship it. Our pipeline retrains automatically and publishes a model only if it clears that bar. Until then, a person transcribes handwritten pages, and we hope those transcriptions, with uploaders' permission, become the training data that gets the next model there.
+
+## System architecture
+
+The app is one container: a React interface served by a FastAPI backend, with uploads, results and every reviewer's decision kept in cloud storage. It runs on Google Kubernetes Engine as several copies at once, and on Cloud Run. Every merge is tested and deployed automatically by GitHub Actions.
+
+Uploads return immediately and detection runs in the background. With several copies running, two could grab the same batch, so each batch is leased: one copy claims it, and another takes over only if the first goes quiet. In our scaling test, the app went from two copies to four in 11 seconds and finished eight batches in about 100 seconds.
+
+## What we learned
+
+- A tool that says "I'm not sure, can you check?" beats one that is confidently wrong, especially for historical records.
+- Write down what counts as success before you train. It kept us from shipping a model that only looked good.
+- The biggest model isn't always the right one: a small, purpose-built package matched frontier AI on print at a fraction of the cost.
