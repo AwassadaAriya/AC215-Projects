@@ -1,0 +1,98 @@
+---
+title: "ATLAS"
+subtitle: "Find your website's breaking point before your users do: ask in plain English, and AI agents plan, run and explain the tests."
+description: >-
+  Load testing a website is slow, expert work, so most teams skip it and find their limits on launch day.
+  ATLAS lets anyone ask in plain English: AI agents plan the experiments, a rule-checked harness runs
+  them on Kubernetes, and the report explains where and why the site breaks.
+author:
+  - name: Saket Saumya
+    github: SaketSaumya
+  - name: Akul Mangal
+    github: akulmangal
+  - name: Yuanke Li
+    github: Adacoco
+  - name: Jiayu Liu
+    github: LareinaCornia
+  - name: Jiaqing Dai
+    github: Remi2000
+categories: [LLM, Agents, Fine-tuning, Kubernetes]
+image: cover.jpg
+image-alt: "Hand-drawn cover: the word ATLAS and 'find your website's breaking point before your users do', the five team members as cartoon figures, and the ATLAS mascot holding up a globe of servers."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/SaketSaumya/AC215_SAYJJ
+  - text: Presentation video
+    icon: play-btn
+    href: https://drive.google.com/drive/folders/1qWJbCMIb1L4khufnSqPGyY3W1-AbxFPg
+---
+
+## Launch day
+
+![](launch-day.svg){fig-alt="Animation: Sangat stands proudly by his app's server. Visitors pour in, 10, then 1,000, then 100,000. The server shakes and sweats, shows 503 Service Unavailable, and the visitors walk away."}
+
+Meet Sangat. He has just launched his first app: hot chai at your door in ten minutes. Ten visitors arrive, then a thousand, then a hundred thousand. Then the server gives up, and the visitors leave. (The chai app is made up. The problem isn't.)
+
+Every website has a breaking point, and most teams find theirs this way. Finding it in advance is called load testing: scripts that imitate thousands of users, a safe copy of the site, and pages of numbers to interpret. It takes days and an expert, so most teams skip it.
+
+## Just ask, in plain English
+
+![Four AI agents and a conductor. Each of us built one.](team.svg){fig-alt="Animation: the five team members in a row, labelled Saumya, Coordinator; Jiaqing, Understanding; Jiayu, Planning; Akul, Provisioning; Yuanke, Analysis. A parcel marked 'your test' travels past them and each hops as it passes."}
+
+ATLAS turns load testing into a conversation. Point it at your service and ask: "How many orders a second can checkout handle before responses take longer than half a second?"
+
+Your question passes along a line of helpers built on Google's Gemini models. An Understanding agent turns your words into a precise test and asks about anything missing. A Planning agent designs each experiment, and a built-in critic checks it. A Provisioning agent sets up a fresh copy of your service. Once virtual users have done their worst, an Analysis agent explains what happened. The Coordinator runs them all in order and decides when your question is answered.
+
+The answer is a report: the limit, what caused it, what to try next, and a link to the experiment behind every claim. You can also test whole journeys, like log in, order and pay, with hundreds of virtual shoppers.
+
+![A real report: every step of a pizza-ordering journey passes, with its response time.](report.jpg){fig-alt="An ATLAS report titled 'User flow works': four steps (log in, get a recommendation, rate it, see my ratings), each with a green check and its response times."}
+
+## "localhost is not a deployment"
+
+![](localhost.svg){fig-alt="Animation: three team members celebrate beside a sticky note reading 'Running on localhost:3000'. Their professor reads it, turns red, shakes, and bursts into wedges of cheese. Caption: localhost is not a deployment."}
+
+Our first version worked beautifully, on our laptops. Our professor was not impressed. So ATLAS moved to Google Cloud. Its services run on Kubernetes, the website is public behind Google sign-in, and every change is tested automatically and, once merged, deployed without anyone touching a server.
+
+## Test it wherever it lives
+
+![](where.svg){fig-alt="Animated diagram. Left: four places an app can come from: a container registry such as Docker Hub, a Git repository, an uploaded image file, or a running site on an approved list. Right: ATLAS on Google Cloud, where Cloud Run serves the public website and a Kubernetes cluster runs the Coordinator, the AI agents (using Gemini), the Harness and the databases. Each source lights up in turn: the first three become a fresh copy of the app in a sandbox, tested by virtual users; the running site is tested where it runs, with nothing copied."}
+
+ATLAS meets your app where it already is. Give it a container image from a registry such as Docker Hub, and the Harness starts a fresh copy in a sandbox on our cluster, where virtual users can push it as hard as they like without touching anyone's real site. Already running somewhere, like a staging server? ATLAS tests it in place, as long as an administrator has put it on the approved list. Our local version can also build straight from a public Git repository or an image file you upload.
+
+## Guard rails
+
+AI agents that can deploy software and send floods of traffic need limits. In ATLAS the agents only suggest. A separate part, the Harness, checks every suggestion against fixed rules and is the only part allowed to act. Hard budgets cap time, cost and the number of experiments. A stop button ends any test, copies are always cleaned up, and passwords used in a test never reach the AI.
+
+## What we found
+
+![](results.svg){fig-alt="Animation: virtual users send requests to ten open-source services in turn, and each gets a green check as its journeys pass: an online shop (checkout 15 of 15), Grafana, Qdrant (search 28 ms), Chroma and Gotify (15 of 15 journeys each), Podinfo and an echo server (1,000 requests a second), WireMock (mock call 95 ms), Flipt (flag check 32 ms) and JSON Server (950 requests a second). A counter climbs to 10."}
+
+We pointed ATLAS at open-source services we did not write, on laptops and on our live site. These ten passed every journey, and each report named the slowest step, so you know where to start.
+
+We also tried replacing Gemini, for the first step, with a small open model we fine-tuned ourselves:
+
+| Turning a request into a test | Small model | Fine-tuned | Gemini |
+|---|---|---|---|
+| Fully correct | 13% | 85% | 94% |
+| Invents details the user never gave | 75% | 9% | 3% |
+| Cost to run | $0.55 an hour | $0.55 an hour | Pay per request |
+
+Fine-tuning took just 21 minutes on one GPU and helped enormously. But our own model needs a GPU running around the clock, about $400 a month, while Gemini is paid per request and our testing fit in its free tier. We had also decided before training that invented details would rule a model out, so Gemini stayed.
+
+## What we learned
+
+- Let AI suggest and plain code decide. The rules made the agents safe to trust with real infrastructure.
+- Decide how to judge a model before you train it.
+- Test your testing tool. Some "failures" were mistakes in our own tests, and pointing ATLAS at ATLAS itself turned up a lot of issues.
+- Automate deployment early. By the end, every merge reached the live site in minutes.
+
+## See it for yourself
+
+The code is [on GitHub](https://github.com/SaketSaumya/AC215_SAYJJ), and our presentation video is [in this folder](https://drive.google.com/drive/folders/1qWJbCMIb1L4khufnSqPGyY3W1-AbxFPg).
+
+## Acknowledgments
+
+![](thanks.svg){fig-alt="Animation: the whole cast stands in a row under a big 'Thank you!' while confetti falls: the five team members (Saumya, Akul, Yuanke, Jiayu, Jiaqing), Pavlos, Alyssa and the ATLAS mascot. A hop ripples along the line."}
+
+Thanks to Pavlos Protopapas, to Alyssa, our teaching fellow, and to the AC215 teaching staff for their guidance.
