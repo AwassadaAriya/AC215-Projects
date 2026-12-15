@@ -16,7 +16,7 @@ other-links:
     href: https://github.com/leewaylee365/ac215-benning-the-better-bettor
   - text: Demo video
     icon: play-btn
-    href: https://www.youtube.com/watch?v=YOUR-VIDEO-ID
+    href: https://www.youtube.com/watch?v=Cc5aBPLyw-s
 ---
 
 Every fall Saturday, college football fans make predictions on a hunch, a favorite team, or a prayer that feels a lot like a fourth-quarter Hail Mary. We built **The Better Bettor** to ask a harder question: can a machine-learning model, an AI coach and a research team help fans think more clearly - and be honest when the numbers don't deliver?
