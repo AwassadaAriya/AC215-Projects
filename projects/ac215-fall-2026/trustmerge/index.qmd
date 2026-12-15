@@ -16,6 +16,9 @@ other-links:
   - text: Demo video
     icon: play-btn
     href: https://youtu.be/KsXu1Z13-4U
+  - text: Live app
+    icon: box-arrow-up-right
+    href: https://app.136-81-200-17.sslip.io
 ---
 
 ## One company, three answers
@@ -30,15 +33,21 @@ We used the Companies task from the University of Mannheim’s [MaDI-Bench](http
 
 For each field, rules pick from the values the sources actually gave us. A trained model estimates how likely that pick is to be right, using clues such as source agreement. We also tested Jev and Claude as second opinions, and a voting rule that looked for agreement between methods. Even a good pick can need review: if two revenue figures differ, the reviewer can check whether they cover the same business and time period.
 
+![How TrustMerge decides, for each value, whether a person needs to check it.](pipeline.png){fig-alt="Three steps: Splink matches the records of one company; one value per field is picked from the sources and given a calibrated confidence; then a check asks whether, with 95% certainty, at most 5% of accepted values are wrong. If yes, the value is accepted automatically; if no, it goes to a reviewer who sees every candidate and its source."}
+
 ## What the held-out test showed
 
 We picked our method and set its confidence cutoff on validation data. Then we froze those decisions before testing on 100 different companies with 610 graded values. We aimed to accept as many values as possible while keeping the statistical upper bound on the error rate at 5% or less. That bound allows for the fact that a sample can make a method look better than it really is.
 
 Our chosen voting rule accepted 275 values on the test set and got 12 wrong. The observed error rate was 4.4%, but the upper bound was 7.0%. It missed our target. A separate Claude-based experiment accepted 174 values and got two wrong, with an upper bound of 3.6%. That was promising, but we hadn’t picked it before seeing the test results. We treat it as a result to confirm on fresh data, rather than using it to declare success. In the final benchmark run, the app’s confidence model found no cutoff that met the target, so it sent every value to review.
 
+![Values accepted automatically on the 100 test companies, and whether each method kept the 5% target.](results.png){fig-alt="Bar chart of values accepted automatically on 100 new companies: calibrated model 0 (target kept by accepting nothing), Jev 115 with 4 wrong (missed, bound 7.8%), Claude 174 with 2 wrong (kept), vote 275 with 12 wrong (missed, bound 7.0%)."}
+
 ## From a spreadsheet to a reviewable result
 
 In the web app, a visitor can enter a company or upload a CSV, then follow the job as it runs. The review screen shows the proposed values and their sources. Visitors can record decisions and export the resulting table as a CSV. The browser keeps track of which submitted jobs belong to that visitor without asking them to sign in.
+
+![The review screen: each candidate value with its source, and buttons to accept, edit or mark it unresolved.](review-app.png){fig-alt="The TrustMerge review screen for Air Canada's company name, flagged as a possible wrong match: three sources give three different names (Air Canada, Pixar Canada, Bell Canada), each shown with its source, and buttons to accept, edit or mark the value unresolved."}
 
 The web app and the worker run separately, so a visitor can keep using the app while a large upload is processed in chunks. We deployed the browser app on Google Cloud Run and built a Kubernetes deployment that runs each submission as a separate Job. GitHub Actions checks code changes. Our training workflow uses Google Cloud’s Vertex AI, and a validation step compares a candidate model with the current one before the pipeline can promote it.
 
