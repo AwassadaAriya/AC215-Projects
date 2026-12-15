@@ -19,7 +19,7 @@ other-links:
 
 ## Problem
 
-A repaired rotator cuff takes months to heal, and most of that recovery happens at home. A patient sees a physical therapist once or twice a week and does the prescribed exercises alone on the other days. Between visits nobody measures how far the arm moved or whether the movement was done correctly.
+A repaired rotator cuff takes months to heal, and most of that recovery happens at home. A patient often sees the physical therapist only once a month and does the prescribed exercises alone in the weeks between. In that time nobody measures how far the arm moved or whether the movement was done correctly.
 
 That gap matters in both directions. Move too little and the shoulder stiffens. Move too far too early and the repair can tear again. The therapist has only the patient's memory to go on.
 
@@ -37,11 +37,13 @@ We also fine-tuned a YOLO pose model on a cloud GPU. On volunteers it had never 
 
 **Coaching.** The same pose model runs in the browser for live practice: target lines over the camera picture, a repetition count, and spoken cues.
 
+![The dashboard: the latest recording against the therapist's target and limit.](dashboard.png){fig-alt="Screenshot of the ArcTrac dashboard. A figure drawn in points raises one arm sideways to 90 degrees inside a measuring circle. Next to it, the latest recording: recovery score 100 out of 100, peak angle 98 degrees, target 90 degrees, and a limit of 110 degrees not to go past."}
+
 ## System architecture
 
 Four containers do the work: a React app behind a small gateway, a FastAPI backend, the computer vision service, and the agent service. Postgres stores the records and, with pgvector, the literature index.
 
-![ArcTrac's parts: who uses it, what runs, and where the data is kept.](architecture.png){fig-alt="Diagram in three layers. Top: developers, machine learning tasks, the patient and the physical therapist. Middle: the web app, the backend with pose analysis and the recommendation agent, the machine learning pipeline, and the Gemini, embedding and ranking models on Vertex AI. Bottom: source control, the image registry, cloud storage, the Postgres database and the literature index."}
+![ArcTrac's services on Google Cloud, shown as deployed on Cloud Run.](architecture.png){fig-alt="Technical diagram. Developers push code to GitHub, where GitHub Actions runs the tests, and build images into Artifact Registry. Users reach a public frontend service in the browser. The frontend calls a private backend service, which calls a private computer vision service running MediaPipe and a private agent service that uses retrieval and Gemini. Vertex AI provides Gemini, the embedding model, the ranking API and the training job that fine-tunes the YOLO pose model. Cloud Storage holds videos, literature, datasets and model weights. Cloud SQL runs Postgres with pgvector for the application tables and the literature index. Secret Manager and Cloud Logging and Monitoring support the services."}
 
 The containers run on Google Cloud, on Cloud Run and on a Kubernetes cluster where each service scales separately. Every pull request runs unit tests for each container and a browser test against the whole stack. A model gate compares the pose model's scores with fixed thresholds, and a model that falls below them is not deployed.
 
