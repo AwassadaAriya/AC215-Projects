@@ -16,9 +16,6 @@ image: cover.jpg
 lightbox: true
 image-alt: "The RefundLens logo and tagline beside a photo of a watch strap under a red heatmap, with the verdict Likely AI-edited, 96%."
 other-links:
-  - text: Code on GitHub
-    icon: github
-    href: https://github.com/yiwen37/ac215_your_group
   - text: Demo video
     icon: play-btn
     href: https://www.youtube.com/watch?v=YOUR-VIDEO-ID
@@ -31,7 +28,6 @@ other-links:
 [Architecture](#architecture){.btn .btn-outline-primary .rounded-pill .mb-2 .me-1 .px-3 .py-2}
 [Results](#results){.btn .btn-outline-primary .rounded-pill .mb-2 .me-1 .px-3 .py-2}
 [See the app](#demo){.btn .btn-outline-primary .rounded-pill .mb-2 .me-1 .px-3 .py-2}
-[Try the sample photos](https://refundlens.weilunwang.com){.btn .btn-primary .rounded-pill .mb-2 .me-1 .px-3 .py-2}
 :::
 
 ## Problem
