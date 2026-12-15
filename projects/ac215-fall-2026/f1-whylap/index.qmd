@@ -20,7 +20,7 @@ other-links:
     href: https://github.com/yunpeng-cui/ac215_F1WhyLap
   - text: Demo video
     icon: play-btn
-    href: https://youtu.be/eAmYocrr4_I
+    href: https://youtu.be/KCs_-agdcdM
 ---
 
 On lap 14 of the 2026 Spanish Grand Prix in Madrid, Kimi Antonelli was second, with about a one-in-four chance of winning. On the next lap he pitted under a virtual safety car and dropped to third. Our model saw it differently: his chance of winning jumped to 76%. He took the lead on lap 48 and won. Live coverage tells you who is leading, but rarely why the race is turning. F1 WhyLap is our attempt to answer that for every driver, on every lap.
@@ -33,7 +33,7 @@ Once the race starts, those chances move every lap. Watch a Grand Prix live, or 
 
 The part we care about most is the reason behind each move. Click on a driver at any lap, and the Why panel tells you in a sentence or two what changed. If you still have questions, you can ask the Race Agent.
 
-{{< video https://youtu.be/eAmYocrr4_I title="F1 WhyLap demo" >}}
+{{< video https://youtu.be/KCs_-agdcdM title="F1 WhyLap demo" >}}
 
 ## Where the numbers come from
 
