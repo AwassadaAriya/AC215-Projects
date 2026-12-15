@@ -1,0 +1,62 @@
+---
+title: "TrialMatch"
+subtitle: "Finding Trials Is Only the Beginning"
+description: "TrialMatch helps coordinators find clinical trials. It pairs each requirement with evidence from a synthetic patient’s chart and flags missing facts."
+author:
+  - name: Mengze Zhao
+  - name: Jenny Yang
+  - name: Jiaxi Liu
+  - name: Xuyang Sun
+  - name: Yixiao Chen
+categories: [Healthcare, RAG, LLM, Fine-tuning]
+date: ""
+image: cover.jpg
+image-alt: "A heartbeat traces a green wireframe heart beside the TrialMatch tagline, “Find clinical trials. Check the evidence.”"
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/liujiaxi0301/TrialMatch
+  - text: Demo video
+    icon: play-btn
+    href: https://youtu.be/LcTSc4WISQk
+---
+
+Imagine you're a clinical research coordinator reviewing potential studies for a patient with type 2 diabetes. You find a study that looks promising, open its eligibility criteria, and start checking. The age requirement looks right. Then comes a medication restriction, a lab threshold, and a detail you cannot find in the patient’s record. Soon, you’re moving between documents just to understand whether this one trial is worth pursuing.
+
+We built TrialMatch to bring those checks into one place. Our web app finds candidate trials, checks their requirements against patient information, and shows the evidence behind each judgment. We want reviewers to see what fits, what gets in the way, and what still needs an answer.
+
+## Start with a patient and a question
+
+In TrialMatch, you select a patient and ask something like, “Which type 2 diabetes trials may suit this patient?” The app returns a shortlist with links to the original trial entries. Open a candidate, and its requirements appear alongside patient facts and individual assessments.
+
+![Choose a patient, ask a question, and begin the review.](product-workspace.jpg){fig-alt="A synthetic patient is selected in TrialMatch, and a coordinator has entered a question about type 2 diabetes trials." width="100%"}
+
+In one screening example, a trial asks for a body mass index of at least 35. Our synthetic patient has a documented BMI of 26.67. TrialMatch puts the requirement, the measurement, its date, and the judgment together. You can see why the requirement was not met, then open the original observation to check for yourself.
+
+![The reason is right beside the answer.](product-evidence.jpg){fig-alt="The trial asks for a BMI of at least 35. The patient’s BMI was 26.67 on August 13, 2021, so the requirement is marked as not met." width="100%"}
+
+In our [demo video](https://youtu.be/LcTSc4WISQk), a study excludes patients with a history of heart failure. The chart explicitly says the patient has no such history. What if the chart never mentioned heart failure? In that case, TrialMatch would flag the requirement as “needs more information.”
+
+Reviewers can add their own assessment, explain their reasoning, and export the review. TrialMatch keeps their annotations separate from the system’s answer. The clinical team keeps the final say.
+
+## How does it find the right things to check?
+
+TrialMatch tackles the search first. It combines keyword matching with a search for similar meanings. That gives explicit medical terms a place alongside passages that describe the same idea in different words. For this meaning-based search, reviewers can choose between Google's Gemini embedding model and a biomedical model we fine-tuned for the project.
+
+For each candidate trial, what does the patient information actually support? Rules handle numerical and date comparisons, including the BMI example. Gemini interprets requirements that need more context. A final evidence check verifies the supporting patient facts and prevents the system from making definite judgments when the evidence is missing or invalid. Choosing a different search model does not change this screening process.
+
+The trial descriptions come from [ClinicalTrials.gov](https://clinicaltrials.gov/), and the demo patients are synthetic. We keep identifiers and dates attached to the facts, along with dataset versions, so there is a path back from an answer to its source.
+
+![First find candidates. Then check what the patient information supports.](product-how-it-works.png){fig-alt="Keyword and vector searches find candidate trials. Rules or Gemini check each criterion against patient facts. The system verifies citations and sends the decisions and evidence to a human reviewer." width="100%"}
+
+## A useful answer takes more than a model
+
+Checking a whole shortlist can take minutes. We made screening a background task, so people can see its status or cancel it while the app stays available for other requests. The app runs on Google Kubernetes Engine, with automated checks for the API, individual services, and browser interactions.
+
+Updating the search model needs care, too. Each search model has its own versioned index, allowing us to roll back safely if needed. Our automated ML pipeline also trains and evaluates new models against predefined performance standards before they are approved for release. These choices help us update the system without losing track of what produced an answer.
+
+## Where we go from here
+
+The [public demo](http://8.233.3.109/) includes 25 synthetic patients and 50 trials from a historical registry snapshot. It’s a working example of the review experience. Understanding how well it performs in clinical practice will take clinician-reviewed cases and more representative patient information.
+
+That is the next challenge we want to tackle. For now, you can follow a trial from a promising search result down to a single requirement and the fact behind it. We built TrialMatch so that when you need to check a detail, the evidence is right there.
