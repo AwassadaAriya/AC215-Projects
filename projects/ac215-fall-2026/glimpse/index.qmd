@@ -1,0 +1,80 @@
+---
+title: "Glimpse"
+subtitle: "Find a photo by describing what you remember"
+description: "You remember the sunset but forget which summer it was. Glimpse lets you find photos by describing the scene. We tested it on more than 300,000 photos."
+author:
+  - name: Douglas Jiang
+  - name: Romy Li
+  - name: Wendy Wang
+  - name: Ji Zhang
+categories: [Computer vision, Vector search, Fine-tuning, Kubernetes]
+image: cover.jpg
+image-alt: "A Glimpse search for “that sunset by the lake” appears above snapshots, including one of two people sitting on a dock at sunset."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/Erutaner/AC215_Glimpse/tree/main
+  - text: Demo video
+    icon: play-btn
+    href: https://www.youtube.com/watch?v=VDFsn2jIuuI
+---
+
+“Do you still have that photo of us by the lake?”
+
+You can picture it. The two of you are sitting at the end of a wooden dock, facing the sunset. You even remember how cold the water was. Was that last August or three summers ago?
+
+You open your camera roll. Where do you start scrolling?
+
+We built Glimpse, a photo search app that lets you start with the part you remember. Type “that sunset by the lake” and the closest matches appear first. Too many orange skies? Try “two people sitting on a dock at sunset.” You can refine your search as details come back to you.
+
+Use **Upload** to add photos to your personal library. Glimpse automatically analyzes each image and reads any dates or locations saved with it. No manual tagging required.
+
+![A search for “sunset over the ocean” in our 937-photo sample library. Photos from Unsplash.](library-search.png){fig-alt="Glimpse shows ranked sunset photos with dates and locations, an Upload button at the top right and trips in the sidebar."}
+
+## How words lead to pictures
+
+Imagine arranging photos on a table so that similar scenes sit close together. Where would you put a slip of paper that says “that sunset by the lake”?
+
+For our larger demo collection, we use [SigLIP](https://arxiv.org/abs/2303.15343), a model trained on images paired with text. It turns both photos and sentences into lists of numbers. Think of those numbers as coordinates on a map. Nearby points represent things the model considers similar.
+
+![On this simplified map, both sunsets fit the description. Adding “two people on a dock” gives the model another clue.](search-map.png){fig-alt="The phrase “that sunset by the lake” sits near two lake sunsets, one with people on a dock and one without. A snowy mountain scene sits farther away."}
+
+We store each photo’s coordinates in a searchable index ahead of time. When you search, our service places your words on the map and returns the closest photos it finds.
+
+The search service keeps the index in memory. On Google Kubernetes Engine, we [scaled the web interface](https://github.com/Erutaner/AC215_Glimpse/tree/main/reports/ms5/gke) from one copy to three and back without duplicating the index. All 37 search requests succeeded.
+
+## Did we find the right photo?
+
+To see how often a search found the right picture, we used [TextCaps](https://textvqa.org/textcaps/), a collection of captioned photos featuring signs, storefronts and other visible writing. We searched by caption and counted a success whenever the original photo appeared in the **first five results**.
+
+We gave four models extra practice matching photos and captions, a process called fine-tuning. In a collection of 2,196 photos held out from training, fine-tuning raised SigLIP’s success rate from about 88% to 94%. A model twice its size scored about as well on this task. We chose SigLIP because it also did better on photos of everyday scenes.
+
+## Searching 300,000 photos in milliseconds
+
+We grew our demo collection more than tenfold, from 30,119 photos to 312,479, by adding images from [COCO](https://cocodataset.org/). At that size, Glimpse found the original photo in the first five results for **71% of the 10,973 TextCaps descriptions** we tried.
+
+Our [index connects similar photos](https://arxiv.org/abs/1603.09320). From one lakeside sunset, the search can follow those connections to others without checking every picture. For the larger collection, we widened the search so it could explore more of those paths.
+
+We [compared three approaches](https://github.com/Erutaner/AC215_Glimpse/tree/main/reports/ms4/scale-study) on the same 312,479 photos using the same model.
+
+| Search method | Original in top five | Median lookup time |
+|:--------------|---------------------:|-------------------:|
+| Original settings | 58.77% | 0.78 ms |
+| Check every photo | 74.39% | 83.3 ms |
+| **Wider search** | **70.96%** | **9.97 ms** |
+
+Widening the search put the original photo in the top five for **about 12 more searches out of every 100**. That brought us within 3.4 percentage points of checking every photo, while the median index lookup was **over eight times faster**. We timed the lookup separately from processing the description and displaying the results.
+
+## Finding memories the way we remember them
+
+Browsing by date works if you remember when you took the photo. An album helps if you made one. With Glimpse, the dock and the orange sky are enough to start.
+
+Suppose a familiar shoreline jogs your memory. You were in Vermont. Add “in Vermont” to your description, and Glimpse can use the location recorded with your photos to narrow the search in your personal library.
+
+We [tested 40 descriptions](https://github.com/Erutaner/AC215_Glimpse/blob/main/src/model-training/experiments/REPORT.md) that mentioned a time or place. Using those clues to filter the library raised the number of first-place matches from 12 to 18.
+
+Glimpse automatically groups photos into trips and events, too. Once you find the picture of the two of you on the dock, you can browse the rest of that weekend.
+
+Now you can send your friend the photo with a question of your own.
+
+“Remember how cold the water was?”

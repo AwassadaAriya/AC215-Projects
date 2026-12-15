@@ -1,0 +1,92 @@
+---
+title: "ConverterIQ"
+subtitle: "Finding and explaining faults in power converters"
+description: "ConverterIQ reads a short current recording from a power converter, identifies the most likely fault category and explains what to check first."
+author:
+  - name: Ching Chiu
+  - name: Wenwen Yi
+  - name: "Liladhar\u00A0\u201CLeela\u201D\u00A0Paudel"
+    github: LiladharPaudel
+    linkedin: liladhar-paudel-phd
+categories: [Time series, RAG, LLM, Kubernetes]
+term: "AC215/CSCIE115,\u00A0Fall\u00A02026"
+date: ""
+image: cover.jpg
+image-alt: "ConverterIQ cover: current waves become irregular at a line labeled Fault detected. Beside them, a robot stands inside a cycle of five steps: data, train, test, deploy and monitor."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/LiladharPaudel/AC215_Convert-IQ
+  - text: Demo video
+    icon: play-btn
+    href: https://www.youtube.com/watch?v=XllcFVWzKFk
+---
+
+## A converter fails. What went wrong?
+
+Imagine a solar farm that suddenly stops sending power to the grid. The panels are fine. The problem is in a power converter, the device that turns the panels’ direct current into the alternating current the grid uses. Until someone finds the cause, the site may produce nothing.
+
+The clues are often in the electrical current. A healthy converter produces three smooth waves, and a fault distorts them. But there are many kinds of fault, some look alike, and reading the waves takes time and experience.
+
+ConverterIQ speeds up that first step. It turns a short recording of the current into a diagnosis that an engineer can check.
+
+## Teaching a model to recognize faults
+
+- About 387,000 current cycles (each is one full wave) from the public [Power Converter Fault Diagnosis Dataset](https://zenodo.org/records/20484338) (García Campos and colleagues, CC BY 4.0).
+- 48 conditions: healthy operation and 47 kinds of fault.
+- A real-time simulator of a 2-megawatt converter produced the recordings. They do not come from equipment in the field.
+
+We tested the model only on recordings it had never seen, and we track each version of the data with a tool called DVC.
+
+Our model is a small neural network, a 1D CNN, that learns directly from the waves. Most cycles are healthy, so we gave rare faults extra weight during training. The app groups the model’s 48 conditions into eight categories that an engineer can act on. The app also has an assistant that explains the result. It uses ChromaDB, a searchable database, to find the most relevant passages in our reference documents. Gemini, Google’s large language model (LLM), then uses those passages to write an explanation that names its sources.
+
+One idea did not work. A recording can be faulty too, for example when a sensor fails. We expected the model’s confidence to drop, which could serve as a warning. To test this, we erased one of the three waves. The model stayed confident: low confidence caught only about 3% of the damaged cycles. So we tried a different measure, called an energy score, which estimates how much a recording resembles the data the model learned from. It caught 24% to 76%, depending on which wave was missing. It still misses many, but it is much better, and ConverterIQ now uses it to warn engineers about unusual recordings.
+
+## Behind the scenes
+
+![How ConverterIQ runs on Kubernetes, and how the app and its model are updated.](solution-architecture.png){fig-alt="Architecture diagram. An engineer's browser reaches a load balancer, a web page and a prediction service inside Google Kubernetes Engine. The service reads the recording, runs the 1D CNN and checks the input, with backup rules if the model cannot load. Its assistant uses a knowledge index and Vertex AI. Two rows below show updating the app (merge, test, build, deploy, check) and updating the model (train, quality gate, pull request, review, merge)."}
+
+The web page and the prediction service run in the cloud, on Google Kubernetes Engine. Our code lives on GitHub. When we merge a change into the main version, an automated workflow (GitHub Actions) tests it, builds it and puts it live. One real update took about eight minutes.
+
+A new model has a stricter path. After training on Vertex AI, it must pass a quality gate: 50 checks against the live model, including one for each of the 48 conditions. A person then approves it before release.
+
+## Why we chose lower accuracy
+
+We compared our model with two widely used methods, a decision tree and a random forest, on cycles that none of them had seen:
+
+![Test results on 57,639 cycles, in percent. Our model is the green bar, labeled CNN.](model_comparison_chart.png){fig-alt="Bar chart of test results in percent for the decision tree, the random forest and our model. Accuracy: 86.11, 88.41 and 79.64. Balanced accuracy: 64.00, 62.28 and 73.52. Macro-F1: 64.05, 63.44 and 65.57."}
+
+The others win on accuracy, largely because 71.5% of all cycles are healthy. Two other measures count every condition equally. Our model is clearly better on balanced accuracy, which shows how many cases of each condition it finds. It is slightly better on Macro-F1, which also penalizes false alarms. Finding rare faults is the goal, so we chose our model. Some faults, especially types of harmonic distortion, are still hard to tell apart.
+
+The quality gate also proved useful. A newly trained model scored slightly higher overall, but it missed too many cases of eight fault types. The gate rejected it, and the live model stayed.
+
+## What happened at cycle 19?
+
+An engineer uploads a recording of 29 cycles, a little over half a second of current. The first 18 cycles are smooth. At cycle 19, the waves collapse, and ConverterIQ reports a grid phase disconnection: at least one of the three connections to the grid is lost.
+
+![ConverterIQ replays a recording. The waves turn irregular at cycle 19, and the timeline changes from green to red.](app-fault.png){fig-alt="Screenshot of ConverterIQ: three smooth current waves become irregular at cycle 19 of 29. Below them, a timeline changes from green healthy cycles to red fault cycles."}
+
+Knowing the fault’s name is not enough to fix it, so the engineer asks the assistant. It suggests checking whether any of the three connections has lost its current, then inspecting the fuse and the contactor (a heavy-duty switch) on that line.
+
+![The assistant explains the fault, names its source and suggests what to inspect first.](app-assistant.png){fig-alt="Screenshot of the ConverterIQ assistant explaining a grid phase disconnection, with the source file named after each claim and a list of what to inspect first."}
+
+## Impact
+
+ConverterIQ gives engineers a fast first opinion, a clear place to start looking and an explanation they can check. It supports their judgment; it does not replace it. The next step is to test it on recordings from real converters.
+
+We also learned three things that apply far beyond converters:
+
+- Accuracy alone can lead you to the wrong model.
+- A model can be confident and wrong, so check the input too.
+- An automatic quality gate is most valuable when it says no.
+
+```{=html}
+<style>
+/* This page only: show the course name with "/" in the footer. */
+.nav-footer-left p { font-size: 0; }
+.nav-footer-left p::after { content: "AC215/CSCI E-115 \00B7  Harvard University"; font-size: .825rem; }
+/* Show "Harvard" before the course link. */
+.project-meta > div:nth-child(2) { grid-column: 2 / -1; }
+.project-meta > div:nth-child(2) a::before { content: "Harvard "; }
+</style>
+```

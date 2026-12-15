@@ -1,0 +1,86 @@
+---
+title: "MAP: Medical Assistant Project"
+subtitle: "Plain-language answers from your own medical record, with sources you can check"
+description: "Patients can open their medical records but can't read them. MAP answers questions about a patient's own record in plain language and cites the records behind each answer."
+author:
+  - name: Oleksandr (Alex) Mykhailovskyi
+    github: vonKleve
+  - name: Eric Pilchowski
+    github: epilchowski
+  - name: Harold Kim
+    github: hak-715
+  - name: Yinuo (Andy) Zhang
+    github: Andyzhang67432
+categories: [LLM, RAG, Vector search, Kubernetes, Healthcare]
+image: cover.jpg
+image-alt: "MAP cover: a medical record showing only codes and numbers, next to a chat bubble that asks, Is my cholesterol getting better?"
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/vonKleve/ac215_mappers
+  - text: Demo video
+    icon: play-btn
+    href: https://youtu.be/HemstlAAqts
+---
+
+## The problem
+
+Rosario wanted to know: *Is my cholesterol getting better?* He opened his medical record and found a lab result from May 2023: code `2093-3`, value `295.02`, unit `mg/dL`. He had no idea if that was good or bad. A doctor might understand it, but it didn't answer his question.
+
+Many patients can now open their health records online. The problem is that these records are written for doctors and computers: codes, units, abbreviations and pages of notes that most people can't follow. (Rosario isn't a real patient, so no real health data was used.)
+
+## Our solution: ask your record
+
+With MAP, Rosario gets an answer in plain language that he can understand. He signs in, types his question the way he'd ask a person, and gets an answer backed by his own medical records. Each answer names the records behind it. Clicking one even opens that exact record, so he can check it himself.
+
+![Rosario asks about his cholesterol. Each blue link names the record behind the answer.](app.png){fig-alt="Screenshot of the MAP chat. The patient asks, Is my cholesterol getting better? The answer lists his total, HDL and LDL cholesterol results from 2018 to 2026, each with a link to its record, and suggests talking with his care team."}
+
+Because medical answers must be right, MAP has safeguards. If the answer isn't in his records, MAP says so instead of guessing. If Rosario asks for medical advice, like "Should I stop taking my lisinopril?", MAP won't decide for him. It leaves that choice to him and his care team.
+
+## How it works
+
+![How MAP prepares the records, and what happens when you ask a question.](architecture.png){fig-alt="Diagram. When you ask: you use a public website, which calls a private AI agent; both run on Kubernetes in Google Cloud, and the agent uses Google's Gemini. The agent picks from three tools: a search by meaning over passages in PostgreSQL, an exact lookup in a FHIR server, and a condition tool. Before you ask: Synthea generates synthetic patients, and ingestion loads, splits and indexes their records. Your login decides whose record is read, never the AI."}
+
+It starts with the data. Our patients come from Synthea, an open-source tool that generates realistic medical histories in FHIR, the standard format for health records. We split each history into short passages and convert each one into numbers that capture its meaning. That lets MAP find a passage by what it's about, not just the words it uses. Every passage keeps the ID of its original record, which is what makes citations possible. We version every dataset, so any test can be repeated.
+
+When a question arrives, an AI agent built on Google's Gemini decides how to look for the answer. It has three tools: a search by meaning, an exact lookup for lists and latest values, and a tool that knows which tests track a condition, like HbA1c for diabetes. Its instructions are to answer only from what those tools return.
+
+One choice we never leave to the AI is whose record to read. That comes from your login, so even a cleverly worded question can't open someone else's.
+
+MAP runs on Kubernetes in Google Cloud, which adds copies of our backend when traffic grows. Every code change is tested before we merge it. Then it's deployed and checked automatically, and rolled back if a check fails.
+
+## Does it work?
+
+Sounding confident isn't the same as being right. So we asked MAP 194 test questions about 100 synthetic patients. A second AI graded each answer against an answer key, and its grades were then double-checked against the records.
+
+| Answered correctly | At the start | After our changes |
+|:---|---:|---:|
+| **All questions** | 74% | **86%** |
+| Current medicines and latest results | 89% | **99%** |
+| Trends over time | 50% | **78%** |
+| Full lists of conditions or medicines | 50% | **66%** |
+
+Most of that gain came from one simple change: letting the AI read 20 passages per search instead of 8.
+
+We check its sources, too. In our latest test of the deployed app, 96% of citations pointed to a real record of the right patient. That test fails if any key score drops too low. New data only reaches the live app after it passes.
+
+## What we learned
+
+- **Test every idea, even the obvious ones.** We gave MAP a tool that looks up medical definitions. It sounded helpful, but explanations got worse, so we left it out.
+- **Keep sources attached from day one.** Storing each record's ID with its passage made every answer checkable.
+- **Put the AI on a budget.** Every question costs us money, so we added per-visitor limits, a daily cap and an off switch.
+- **Lists are hard.** Search finds *relevant* records, not *all* of them, so MAP still misses items when you ask for everything.
+
+## Why it matters
+
+MAP isn't a doctor, and it hasn't been tested on real patients. But it shows what a trustworthy health assistant could look like: one that speaks plainly, shows its sources, admits what it doesn't know and leaves medical decisions to people. A tool like that could help someone prepare for an appointment, make sense of a new diagnosis or follow a condition between visits.
+
+Your record already holds the answers. MAP helps you read them, and shows its work.
+
+{{< video https://youtu.be/HemstlAAqts title="MAP final video presentation" >}}
+
+## Acknowledgments
+
+Thanks to Pavlos Protopapas and the AC215 teaching staff, and to Patrick for his feedback all semester.
+
+*MAP is a course prototype, not a medical product, and uses only synthetic patient data.*

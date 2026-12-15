@@ -1,0 +1,88 @@
+---
+title: "EverFit AI"
+subtitle: "An AI agent that watches your sales forecasting model, and a person who decides what to do about it"
+description: "Small businesses often cannot tell when a forecasting model stops working. EverFit AI lets an AI agent find drift and train a candidate model, and a person approves any change before it goes live."
+author:
+  - name: Carlita Portales
+    github: CarliPortales
+  - name: Prabhdeep Brar
+    github: psbrar2002
+  - name: Franck Ouambo Simon
+    github: Ouambo-SIM
+  - name: Yoseph Asfaw
+    github: yasfaw
+categories: [Forecasting, Time series, LLM]
+image: cover.jpg
+image-alt: "Yellow title slide reading EverFit AI with a large white arrow pointing up and to the right."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/Ouambo-SIM/AC215_Turbo
+---
+
+
+Meet Richard. He owns a 12-person home and gift shop with an online store. He knows his customers, but machine learning? Not so much. In September, hoping to plan his Christmas inventory, he shared a month's worth of sales records with ChatGPT and asked for a forecasting model.
+
+> "Hey ChatGPT, I need a model that can predict tomorrow's sales. Use machine learning and give me a scikit-learn model."
+
+It gave him a model. But with Christmas just two weeks away, Richard has a nagging question: can he actually trust it? He never properly tested it.
+
+Promotions have changed, and so have customers' buying patterns. If the forecast is too high, his cash is tied up in unsold products and January starts with discounts. If it is too low, shelves are empty on the busiest days and customers shop elsewhere. By the time he knows which happened, the season may already be over.
+
+## The problem: forecasts fail quietly
+
+Richard is not alone. The United States has 36.2 million small businesses, 99.9% of all firms. The National Retail Federation forecasts about $1.01 trillion in holiday sales for November and December 2026, and the holiday season accounts for roughly 19% of annual retail sales.
+
+Large retailers have teams that check whether their forecasting models still reflect reality. Prices, promotions, seasons and customer behavior change, and the patterns a model learned can become less representative. Data scientists call this drift. For small businesses without data science or MLOps teams, a model can fail quietly.
+
+## Meet EverFit AI: your forecasting partner
+
+EverFit AI is a platform that helps small and medium-sized businesses evaluate and monitor their sales forecasting models. The agent guides you through its findings and recommendations. You decide what happens next.
+
+1. **Upload.** Richard uploads his forecasting model and connects the sales data needed to evaluate it.
+2. **Evaluate.** The agent checks the data and the model. In our demo it flags shifts in month-related features and warns that the production model's performance could not be scored.
+3. **Experiment.** The agent trains a candidate model and tests it on held-out data against a simple persistence benchmark (tomorrow equals today).
+4. **Decide.** Richard approves, rejects or reruns the experiment. Only his approval changes the live model.
+5. **Result.** The dashboard shows which model is running for Christmas.
+
+The agent handles the investigative work. Richard keeps the final say. Every decision is logged, and no candidate model goes live automatically.
+
+## See it in action
+
+Here is the flow, from choosing a model to the final result.
+
+![Step 1: choose a model.](wireflow-1-choose-model.jpg){fig-alt="EverFit AI screen with a dialog titled Choose the model to evaluate, offering a demo reference model button and a drag-and-drop area for a model file."}
+
+![Steps 2 and 3: findings, a recommendation and a candidate in training.](wireflow-2-evaluate.jpg){fig-alt="EverFit AI model health screen listing a data quality note, a drift warning and a critical model performance finding, with the agent's recommendation panel on the right."}
+
+![Step 4: the user approves, rejects or re-runs.](wireflow-3-decide.jpg){fig-alt="EverFit AI experiment results table comparing a persistence benchmark RMSE of 5.4406 with a candidate RMSE of 3.9247, and Approve, Not approve and Re-run experiment buttons."}
+
+![Step 5: the approved candidate goes live.](wireflow-4-result.jpg){fig-alt="EverFit AI final result panel with a green New model approved banner and a table of candidate RMSE, benchmark RMSE and a 27.9 percent reduction."}
+
+The candidate beat the persistence benchmark by 27.9% (RMSE 3.92 versus 5.44) on 40 held-out observations. The original production model could not be scored in this demo, so we claim no improvement over it.
+
+## How it works: from sales data to a human decision
+
+Behind the simple dashboard, EverFit AI has three layers:
+
+- **Front end.** An HTML, CSS and JavaScript dashboard served by nginx that communicates with the API.
+- **Back end.** A FastAPI service that starts jobs, maintains the model registry and logs decisions.
+- **Monitoring agent.** Built with the OpenAI Agents SDK, the agent investigates drift and forecasting error and can train a candidate model.
+
+The agent works with sales records in Supabase, a Google Cloud Storage bucket containing the production model, registry and decision artifacts, and a Cloud Run training job tracked in Weights & Biases.
+
+Because investigations can take minutes, the API immediately returns a job ID. The agent runs in the background while the dashboard checks the job every three seconds until results are available.
+
+![The EverFit AI architecture: prepare sales data, investigate model health, and return results for a human decision.](architecture.jpg){fig-alt="Diagram of EverFit AI's data flow from Supabase sales records and an uploaded model, through the monitoring agent and its tools, to the API, dashboard and a human approve or reject decision."}
+
+Tests run through continuous integration on every push, and the app starts with one command.
+
+## The impact: confidence before the season, not after
+
+Demand planning software is a market estimated at $5.3 billion and projected to reach $11.7 billion by 2033, and small and medium-sized businesses are its fastest-growing segment. If EverFit AI served just 1% of the 6.4 million U.S. small employer firms, it would reach 64,000 businesses.
+
+Our goal is to let owners like Richard test their models and decide before a critical sales season, not after it.
+
+A forecast is only useful if you can trust it. EverFit AI helps you find out when you can, and what to do when you can't.
+
+*Sources: SBA Office of Advocacy; National Retail Federation; Grand View Research; Mordor Intelligence.*

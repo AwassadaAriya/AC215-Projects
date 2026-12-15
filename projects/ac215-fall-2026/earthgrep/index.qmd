@@ -1,0 +1,98 @@
+---
+# Copy this folder to projects/<course-term>/<your-project>/ and fill in every field.
+# The check on your pull request fails while any YOUR-... placeholder is left.
+title: "Earthgrep"
+subtitle: "A search engine for Earth"
+# Two or three sentences. This text appears on your project card.
+description: "Search for anything you can see from above, like “solar farms in Estonia” or “deforestation in Quebec”, and get back a map of every match."
+# One entry per teammate. github and linkedin are optional; delete a line you do not want.
+#   github: your GitHub username
+#   linkedin: the part of your profile address after linkedin.com/in/
+author:
+  - name: Nic Bohm
+    github: nicliambohm
+    linkedin: nicbohm
+  - name: Alvin Ekelund
+    github: alvinekelund
+    linkedin: alvinekelund
+  - name: Luca Grossmann
+    github: LucaGrossmann
+    linkedin: luca-grossmann
+  - name: Linus Habetha
+    github: lHabetha
+    linkedin: linushabetha
+  - name: Anthony Sciola
+    github: asciola
+    linkedin: anthony-sciola
+# 3 to 5 tags. Reuse tags that other projects use, for example:
+# LLM, RAG, Fine-tuning, Computer vision, Audio, Time series, Forecasting, Kubernetes, Serverless
+categories: [LLM, Computer vision, Kubernetes]
+# Cover image in this folder: replace cover.jpg with yours (1200 x 675 pixels, under 1 MB).
+image: cover.jpg
+image-alt: "Earthgrep User Interface"
+# Links for the "Project links" box. Keep text and icon, replace each href.
+# Both links are required, and both must open without signing in.
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/lHabetha/WorksOnMyMachine/
+  - text: Demo video
+    icon: play-btn
+    href: https://www.youtube.com/watch?v=vVLgFrgWbiM
+# date: 2026-12-14   # optional; without it the page shows your term's showcase date
+---
+
+## Why lists of specific places are hard to get
+
+Satellite images show almost everything on the ground, but you cannot search them semantically. If you want every solar farm in Estonia, or every quarry opened since 2020, you either look through the images yourself or hope someone has already made a list. Maps such as OpenStreetMap only hold what volunteers have added, and for many kinds of places coverage is almost non-existent. This means that energy analysts, conservation groups, and journalists currently rely on complex and insufficient pipelines for analysing developments on Earth. 
+
+## Every 10 metres of land as 64 numbers
+
+In 2025, Google DeepMind released AlphaEarth Foundations, a dataset which condenses satellite and radar observations of each 10-metre square of land into 64 numbers annually. Squares with similar vectors look alike on the ground so finding places that resemble a few examples becomes a nearest-neighbour search.
+
+We use the 40-metre version of the dataset, which gives 27.7 billion cells per year, and group them into 65,536 clusters with k-means. A query compares its examples with the cluster centres and reads only the clusters that could hold a match.
+
+
+## From a question to a map
+
+A search has four steps:
+
+1. An LLM reads the question and decides what to look for, where, and in which years.
+2. Known examples from OpenStreetMap or Wikidata are collected. When a country has none mapped, it borrows them: for the example below, in Estonia, 19 solar farms from Germany and the Netherlands are used because, from above, solar farms look much the same in every country.
+3. The index returns the cells most similar to those examples.
+4. A smaller model looks at an aerial photo of each candidate and answers yes, probably, can't tell, probably not, or no.
+
+The search itself is a dot product, so it is fast and repeatable. The LLMs provide an agentic experience that helps the pipeline perform well on unforeseen queries.
+
+The checked places become usable data: the agent fits a logistic regression on the yes and no answers and searches again. In this example, the first round confirmed only 8 of its top 100 places, the rest mostly farm fields, meaning that the seeds were not good enough. After using the regression model, 75 of its top 100 passed the photo check as solar farms.
+
+![Estonian Solar Farms](estonia.jpg){fig-alt="The Estonian solar farms query in Earthgrep. The chat explains the search, and the list on the right shows each place with the photo it was checked on."}  
+*The Estonian solar farms query in Earthgrep. The chat explains the search, and the list on the right shows each place with the photo it was checked on.*
+
+## Searching through time
+
+AlphaEarth has one layer per year, allowing Earthgrep to answer questions about the changing landscape. For the 28% of cells whose numbers shifted noticeably between 2017 and 2025, we keep all nine years, 7.8 billion rows in total.
+
+Asked for “solar farms built in the Netherlands since 2021”, the agent took 12 Dutch solar farms from OpenStreetMap that existed in both years. It then searched for places whose numbers had moved toward that pattern between 2021 and 2025, and the vision model compared each candidate's aerial photos from both years. Of the 100 places it returned, 74 passed the photo check as new solar farms. Most of the misses were farm fields or freshly cleared land. The search took under two minutes and cost 18 cents.
+
+![Map of the Netherlands](netherlands.jpg){fig-alt="Solar farms built in the Netherlands between 2021 and 2025, found by Earthgrep."}  
+*Solar farms built in the Netherlands between 2021 and 2025, found by Earthgrep.*  
+
+
+Example result, 3 km north of Almelo. Farmland in 2021, about 21 hectares of panels by 2025\.  
+![Almelo 2021 and 2025](beforeafter.jpg){fig-alt="3 km north of Almelo, in 2021 and 2025."}    
+*3 km north of Almelo, in 2021 and 2025\.*
+
+## Who it is for
+
+Earthgrep is for anyone who needs to know where something is or what has changed. Energy analysts could use it to find new solar farms, conservation groups to find new mines and cleared forest, and journalists or researchers to analyze things like data centres or quarries.
+
+## What it changes
+
+Until now, generating a list like Estonia's solar farms meant someone going through satellite images by hand. With Earthgrep it is one question that takes a couple of minutes and costs less than a dollar. Other apps and services can also ask Earthgrep directly through our API and use the places it finds in their own products. 
+
+You can try Earthgrep at [earthgrep.com](https://earthgrep.com).
+
+## Acknowledgments
+
+Thanks to Pavlos Protopapas and the AC215 teaching staff, especially to Alyssa for her feedback and mentorship.

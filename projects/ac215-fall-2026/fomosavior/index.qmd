@@ -1,0 +1,97 @@
+---
+title: "FOMOsavior"
+subtitle: "Escape the hype. Find the signal."
+description: "Discover open-source projects through GitHub metrics and project documentation, with AI-powered answers backed by verifiable evidence."
+author:
+  - name: Zun Cao
+    github: Wirepullerrr
+    linkedin: zun-cao-16b311273
+  - name: Monica Liu
+    github: Monicaa718
+    linkedin: zirong-liu
+  - name: Zihan Su
+    github: NickyoyoSu
+    linkedin: zihan-su-29b96b331
+  - name: Yixuan Xin
+    github: ivvvvvvvy123
+    linkedin: ivyxin327
+  - name: Kaijie Zhang
+    github: KaijieZhang0831
+    linkedin: jacky-kaijie-zhang
+categories: [LLM, RAG, Agent, Forecasting, Kubernetes]
+image: cover.jpg
+image-alt: "FOMOsavior cover: the logo above the line 'Escape the hype. Find the signal.' and a search box asking 'Is this project still growing?', on a dark background."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/KaijieZhang0831/AC215_FOMOsavior
+  - text: Demo video
+    icon: play-btn
+    href: https://youtu.be/DMSzrWrb3ao
+---
+
+## Finding signal in open-source noise
+
+You need an AI framework. One repository's stars doubled last week, and another tops a trending list. Did the first earn steady interest, or just have one big day? Fear of missing out (FOMO) pushes developers to adopt tools fast, and a wrong pick costs weeks of rework.
+
+We built FOMOsavior for developers, researchers, and anyone exploring unfamiliar open-source technology. It does not judge technical quality. It shows what the data says about attention, and how each number was measured.
+
+## From a question to a verifiable answer
+
+"Which Python projects have gained the most stars in the past 30 days?" is answered with SQL over our GitHub metrics. "What is uv?" is answered from project documentation, with citations.
+
+A general-purpose chatbot without a tracked dataset can sound just as confident. FOMOsavior puts the evidence next to each answer: the SQL query, the metric's definition, the dates the data covers, and the source documents it used. You can check the work yourself.
+
+![Cropped views of a saved production answer replay, showing the repository ranking, metric definition, data window, and SQL query.](answer_evidence.png){.lightbox fig-alt="Cropped regions of a FOMOsavior screenshot in its dark theme, arranged in two columns under the question field, which reads 'Which Python projects have gained the most stars in the past 30 days?'. Left, the answer: the top 10 active Python repositories by stars gained in the 30 days up to 2026-12-13, starting with mvanhorn/last30days-skill at 16,593 stars, and the line 'Metrics data up to 2026-12-13'. Right, a panel headed 'What this answer is based on': the metric definition ('Measured as'), the metrics data window 2026-03-31 to 2026-12-13, and the full SQL query that produced the ranking."}
+
+## How FOMOsavior works
+
+We track 63 technical areas and the 2,433 unique repositories in them, using GitHub and Hacker News. Repository metrics run through December 13, 2026. The text is older: an October 28 snapshot of 80,863 documents, with 139,307 passages indexed.
+
+Metrics live in DuckDB, and documents are searched with hybrid retrieval (keyword plus vector search). Gemini plans and writes answers, and every SQL query is validated and runs read-only.
+
+General questions go through retrieval, a plan, SQL when needed, and an answer. Common structured questions, such as rankings, take a deterministic fast path: fixed, validated SQL and one model call. If that call times out, the user still gets the query's rows.
+
+A fine-tuned Gemini model did not beat the base model on our benchmark, so we kept the base model.
+
+![Offline data feeds three services on Kubernetes.](architecture.png){fig-alt="Architecture diagram. Offline: public sources (GitHub, Hacker News) feed a corpus pipeline covering 63 areas, which writes metrics to DuckDB and documents to an index of 139,307 passages. Online, on GKE Autopilot: the user's browser calls a React frontend, which calls the agent API. The agent API has two paths: a general question is retrieved, planned, run as SQL if needed and answered; a common structured question takes a fast path of fixed SQL, then an answer. The agent API runs read-only SQL on the metrics, calls the retrieval API for hybrid search, and calls Gemini on Vertex AI to plan and answer."}
+
+## What improved?
+
+We measure retrieval with Hit@5: does the expected document appear in the top five results? On 131 benchmark questions, keyword search scored 17.6%, vector search 64.9%, and the hybrid 67.2%. We tuned the search settings on the same questions, so this is a development benchmark, not a held-out test.
+
+Two live requests show the change. A ranking of AI agent frameworks took 134.6 seconds and timed out; the fast path answered it in 8.95 seconds. A repository count took 37.0 seconds and returned a wrong 92; it now takes 4.24 seconds and returns 57. These are single requests, not averages, and model latency still varies.
+
+![A development benchmark and one production request.](results_comparison.png){fig-alt="Two bar charts. A, retrieval accuracy (Hit@5) on 131 benchmark questions, November 21, 2026: keyword only 17.6%, vector only 64.9%, hybrid 67.2%; a development benchmark, not a held-out test. B, one ranking request in production, December 14, 2026: before, 134.6 seconds and timed out with no answer; after, 8.95 seconds and answered; single cases, not average latency."}
+
+## From tracking interest to forecasting it
+
+At our live showcase, our professor suggested extending the question-trends page to look ahead, so we built and deployed a projection afterward. For a followed keyword or area, it projects the question count 1, 3, or 7 days ahead with simple exponential smoothing (SES) and no LLM calls.
+
+The question activity is simulated, so this is a forecasting prototype. In a rolling-origin backtest, SES cut the seven-day mean absolute error from 6.302 (naive baseline) to 2.680. The long-run mean scored lower still (2.360); we chose SES because a projection should follow recent change. This shows feasibility on simulated data, not real-world accuracy. A nominal 80% interval appears only for keywords, where the backtest supported it.
+
+![The interactive question-trends dashboard with word cloud and projection. Question activity is simulated; repository metrics are real.](projection.png){.lightbox fig-alt="Screenshot of the question trends page, cropped at the bottom. A banner reads 'Demo data: simulated questions and cited posts are for demonstration, not real visitor activity. Repository metrics are real, as of 2026-12-13.' Left, a word cloud of question keywords with 'scanner' highlighted, and the start of a list of rising keywords. Right, the followed keyword 'scanner' with the projection switched on for 7 days: a line of past question counts, a dashed projected line, a shaded nominal 80% interval, the latest observed value of 9 questions, a projected value of about 8.9 with a nominal 80% interval of 5 to 13, and the note 'Illustrative forecast based on simulated question activity. Not a prediction of actual user demand.'"}
+
+## From prototype to a deployed service
+
+FOMOsavior runs on Google Kubernetes Engine (GKE) Autopilot as three deployments: frontend, agent API, and retrieval API. Pulumi provisions 22 infrastructure resources, and one command deploys the app to a new cluster in about 12 minutes.
+
+GitHub Actions runs 11 CI jobs with a 70% coverage gate. Python coverage is above 95%, and the final run passed all 11. In a scaling test, the frontend went from 2 to 4 replicas and back while 753 of 753 health checks succeeded. Eight pushes deployed automatically before we paused automatic deployment.
+
+## Lessons and limits
+
+- Test retrieval separately from generation.
+- Compute common numerical answers deterministically.
+- A fine-tuned model is not automatically better.
+- Rate limits and failure handling matter as much as the model.
+- A missing daily star count is not zero growth.
+
+Metrics and documents have different dates, the star history has gaps, LLM latency varies, and the forecasts use simulated questions. Fully automated retraining and model promotion remain future work. FOMOsavior answers a question about open source and shows the evidence behind it.
+
+## Demo
+
+The video shows a Python ranking with its SQL evidence, "What is uv?" with a document citation, and the trends page with its projection.
+
+## Acknowledgments
+
+Thank you to the AC215 teaching staff for feedback at every milestone.
