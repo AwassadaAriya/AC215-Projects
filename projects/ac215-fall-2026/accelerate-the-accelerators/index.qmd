@@ -21,13 +21,13 @@ other-links:
     href: https://drive.google.com/file/d/1B6spNHu7s0KEDWRki-Bwm3KXTrEe_T3k/view
 ---
 
-A startup accelerator gives a small group of young companies money, mentoring and a few months of focused time. Far more apply than there are places — often more than a thousand applications for a few dozen spots — and a handful of staff must read them all.
+A startup accelerator gives a small group of young companies money, mentoring and a few months of focused time. Far more apply than there are places. A round often brings more than a thousand applications for a few dozen spots, and a handful of staff must read them all.
 
 There are too many to read closely, so they get read in arrival order: a venture that applied in the final week gets a skim, a weaker one that applied first gets a careful look.
 
 **So which ones do you read first?**
 
-Our tool reads the application form and suggests a reading order, most promising first. It combines many small decision trees, each asking yes/no questions about revenue, sector and team size. By "promising" we mean a venture that grew after it applied — more revenue, outside investment, or new staff.
+Our tool reads the application form and suggests a reading order, most promising first. It combines many small decision trees, each asking yes/no questions about revenue, sector and team size. By "promising" we mean a venture that grew after it applied: more revenue, outside investment, or new staff.
 
 We trained it on 6,019 applications from past programs and tested it on 2,982 later ones it had never seen, where we already knew what happened next. Read the first 600 in arrival order and about **34 in every 100** turn out to be promising. Read the first 600 in our order and **64 in every 100** do.
 
@@ -37,11 +37,11 @@ It suggests a reading order and nothing more: it accepts nobody and rejects nobo
 
 ## Deciding what "success" means
 
-The records never say who succeeded. They say what each venture reported when it applied, and again a few years later: revenue, funding, employees. Nothing marks a venture as a win. We had to write that rule — and the model learns whatever we write.
+The records never say who succeeded. They say what each venture reported when it applied, and again a few years later: revenue, funding, employees. Nothing marks a venture as a win. We had to write that rule, and the model learns whatever we write.
 
 Our first version said a venture had done well if its revenue doubled. Doubling $1,200 takes one good month. Doubling $320,000 takes a year.
 
-So the tool scored a $1,200 hand-weaving business **70**, and a clinic-software venture with $320,000 in revenue **49**. We had built something that rewarded being small — and it was wrong at the *top* of the list, the only part a reviewer reads.
+So the tool scored a $1,200 hand-weaving business **70**, and a clinic-software venture with $320,000 in revenue **49**. We had built something that rewarded being small, and it was wrong at the *top* of the list, the only part a reviewer reads.
 
 So we rewrote it to count dollars gained rather than multiples: a venture qualifies on revenue gained, funding raised, or three new full-time staff, each measured against what counts as enough in its own region.
 
@@ -62,9 +62,9 @@ A reading order says where to start. It doesn't say what a reviewer still doesn'
 
 That interview never sees the ranking score. It starts from the founder's six written answers, works out what is still uncertain, and proposes a follow-up, drawing on a fixed set of published accelerator guidance.
 
-Every proposed question is then checked by a second model before the founder sees it — and that is where the cost lives. Drafting a question needs a capable model; checking one against the rubric does not. So we choose the two separately, and the checker runs on a lighter model allowed 500 requests a day against 20 for the full one. That is what makes an interview per applicant affordable.
+Every proposed question is checked by a second model before the founder sees it.
 
-What comes back is a short list of claims, each with the founder's own words underneath.
+A reviewer who wants to know more normally emails the founder and waits days for a reply, and the round stalls. Here the founder answers in one sitting. The interview keeps asking until the gaps are closed, and what comes back is a list of claims with the founder's exact words behind each one, together with the gaps it could not close.
 
 ![The reviewer's screen after an interview: each line is a finding, with the founder's own words beneath. Shown with our scripted example company.](report.jpg){fig-alt="A screenshot of the reviewer's screen headed What the interview established. Five bullet points each state a claim, with the founder's quoted words in smaller grey text beneath. The third reads that the reported 31-month average tenure is limited by survivorship, quoting the founder saying the company has only been selling for 38 months."}
 
