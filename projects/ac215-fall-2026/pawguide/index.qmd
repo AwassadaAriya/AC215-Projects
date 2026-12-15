@@ -8,7 +8,9 @@ author:
     github: yvonneqiu233
     linkedin: yinong-yvonne-qiu-655a18258
   - name: Cindy Liu
+    github: Xingyan-Liu
   - name: Christina Wang
+    github: christinaw512
 
 categories: [Computer vision, LLM, RAG, Vector search, Kubernetes]
 
