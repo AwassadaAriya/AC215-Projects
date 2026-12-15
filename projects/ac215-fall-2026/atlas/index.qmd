@@ -16,14 +16,14 @@ author:
     github: LareinaCornia
   - name: Jiaqing Dai
     github: Remi2000
-categories: [LLM, Agents, Fine-tuning, Kubernetes]
+categories: [LLM, Agent, Fine-tuning, Kubernetes]
 image: cover.jpg
 image-alt: "Hand-drawn cover: the word ATLAS and 'find your website's breaking point before your users do', the five team members as cartoon figures, and the ATLAS mascot holding up a globe of servers."
 other-links:
   - text: Code on GitHub
     icon: github
     href: https://github.com/SaketSaumya/AC215_SAYJJ
-  - text: Presentation video
+  - text: Demo video
     icon: play-btn
     href: https://drive.google.com/drive/folders/1qWJbCMIb1L4khufnSqPGyY3W1-AbxFPg
 ---
