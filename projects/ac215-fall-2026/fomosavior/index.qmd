@@ -1,0 +1,79 @@
+---
+title: "FOMOsavior"
+subtitle: "Ask which open-source projects are really growing, and see the evidence behind the answer"
+description: "Star counts and trending lists say a project is hot without saying how that was measured. FOMOsavior answers questions about open-source projects from a curated dataset of GitHub and Hacker News, and shows the metric definition, the query, the time window and the sources behind every answer."
+author:
+  - name: Zun Cao
+  - name: Monica Liu
+    github: Monicaa718
+  - name: Zihan Su
+  - name: Yixuan Xin
+  - name: Kaijie Zhang
+    github: KaijieZhang0831
+categories: [LLM, RAG, Agent, Vector search, Kubernetes]
+image: cover.jpg
+image-alt: "FOMOsavior cover: the logo, the line 'Know what's actually trending before you jump in', and the question 'Is this project still growing?' leading to an answer that lists its metric definition, SQL, time window and sources."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/KaijieZhang0831/AC215_FOMOsavior
+---
+
+## Problem
+
+A developer choosing a framework sees the same signals everywhere: a repository whose stars doubled overnight, the top spot on a trending list, a post saying everyone is switching. None of them says how growth was measured, over what period, or compared with what. Acting on them costs real time. You learn a tool, build on it, and find out later that the attention lasted a week.
+
+FOMOsavior is a web app for that moment. You ask a question in plain words, such as "Which AI agent projects gained the most stars in the past 30 days?" or "What is uv?". Every answer comes with its evidence: the definition of the metric, the SQL query that produced the numbers, the time window the data covers, and the documents it cites. When a question is vague, the agent asks one question back. When the data cannot answer it, the agent says so.
+
+## Data
+
+- **Sources.** Public GitHub repository data and Hacker News stories.
+- **Scope.** 63 technical areas, such as AI agents, LLM training and generative media. For each area, the pipeline keeps the 20 repositories that gained the most stars in 30 days.
+- **Numbers.** Repository metrics in a DuckDB database, current through December 13, 2026.
+- **Text.** 80,863 documents (READMEs, release notes and Hacker News stories) from a snapshot taken on October 28, 2026. The search index holds 139,307 passages from 15,551 of them.
+
+The pipeline is built to run once a day, and each data release gets its own version identifier.
+
+## Approach
+
+Each question goes through four steps.
+
+1. **Retrieve.** The agent finds the five most relevant passages, combining keyword search with vector search over MiniLM embeddings.
+2. **Plan.** Gemini decides whether to answer, answer in part, ask a clarifying question or decline, and writes one SQL query.
+3. **Run.** A guard accepts only a single `SELECT` statement and runs it on a read-only database connection.
+4. **Answer.** Gemini writes the answer from the rows that came back and the retrieved passages.
+
+Two things did not work as planned. Keyword search alone rarely found the right document, so we added vector search and merged the two rankings. We also fine-tuned a Gemini model on our own questions. It did not beat the base model on our benchmark, so the app runs the base model, Gemini 3.8 Flash.
+
+## System architecture
+
+![The offline pipeline produces a metrics database and a search index. Online, three containers answer each question.](architecture.png){fig-alt="Diagram. Offline lane: GitHub and Hacker News feed a corpus pipeline that covers 63 areas and writes metrics to a DuckDB file and documents, cut into passages, to a search index in a Chroma vector store. Online lane: a visitor uses a React frontend, which calls an agent API built with FastAPI. The agent API runs read-only SQL on the metrics, calls a retrieval API for hybrid search, and calls Gemini 3.8 Flash on Vertex AI. The frontend and the two APIs run on GKE Autopilot."}
+
+The frontend, the agent API and the retrieval API each run in their own container on Google Kubernetes Engine. Pulumi describes the cloud resources, and one command builds the cluster and deploys the app in 12 minutes.
+
+Every pull request runs 11 test jobs, and a suite below 70% line coverage fails. The project has 984 automated tests. During development, a merge to `main` built the images and rolled them out to the cluster in about ten minutes. We paused automatic rollouts for the showcase.
+
+## Results
+
+| Measurement | Before | After |
+|-------------|--------|-------|
+| Expected document in the top 5 results, 131 questions | 17.6% (keyword search) | 67.2% (keyword and vector) |
+| Answerable test questions that the agent declined | 31% | 0% |
+| Time to answer an area ranking question | 134.6 s, ending in an error | 8.95 s |
+
+Vector search alone reached 64.9%, so most of the first gain comes from adding it. We used the same 131 questions to choose the search settings, so that row is a development figure, not a held-out test. In a scaling test, the frontend went from 2 pods to 4 and back to 2 while answering 753 of 753 requests.
+
+## Demo
+
+The video walks through three behaviours: a ranking answered with a table and the SQL behind it, a "what is" question answered from cited documents, and a question outside the data that the agent declines.
+
+## What we learned
+
+- **Test retrieval on its own.** Checking whether the right document comes back needs no LLM calls, and it showed us where answers went wrong.
+- **Put limits in before you share a link.** Our access to Gemini was restricted three times during the semester. Before the app went public again, we added a limit of 10 questions a minute per visitor, a content filter on prompts and responses, and a stop after the first policy error.
+- **Slow answers were a design problem.** Common ranking questions now use fixed SQL and one model call, in place of a plan written from scratch each time.
+- **Serve the index you can afford.** Indexing every release note gave 445,116 passages, too many for our service. Keeping the 10 newest release notes per repository brought that to 139,307.
+
+## Acknowledgments
+
+Thank you to the AC215 teaching staff for their feedback at every milestone.
