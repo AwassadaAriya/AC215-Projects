@@ -1,0 +1,74 @@
+---
+title: "FurCast"
+subtitle: "Which shelter animals need a second look today?"
+description: "FurCast helps shelter staff decide which animals need attention first. It uses photos to suggest a cover image and possible breeds, then helps staff draft adoption profiles. From each animal’s intake details, it forecasts the chance of adoption within 30 days and the time left in care."
+author:
+  - name: Muxin Fu
+  - name: Ziyu Zhao
+  - name: Wenhao Hu
+  - name: Xinran Hu
+  - name: Sam Chen
+categories: [Computer vision, Forecasting, Kubernetes]
+image: cover.jpg
+image-alt: "A cream paw print and rising gold dots sit beside the FurCast name on a dark brown background."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/schen0320/AC215_FurCast
+  - text: Demo video
+    icon: play-btn
+    href: "https://drive.google.com/file/d/1nm6TXWY4k3sVo9diMe_Bj5TB9pLJmIiz/view?usp=sharing"
+---
+
+## One profile before opening
+
+Imagine you have time to update one adoption profile before the shelter opens. A dog who arrived yesterday has a blurry photo. Another has a beautiful portrait but has been waiting a month. Whose profile do you open first?
+
+Some of us have volunteered at shelters or adopted cats. When we started FurCast, we kept coming back to that morning decision. A month in care might prompt you to check on the second dog. But what if the first dog’s photo makes it hard for potential adopters to see his face?
+
+Even after you pick a profile, there’s work to do. Someone has to sort through photos, check details, and write a description that helps a family picture life with that animal. We wanted staff to be able to follow through on their decision while the record was still in front of them.
+
+## Bruno’s first profile
+
+Meet Bruno, a four-month-old puppy in our demo. A staff member uploads two photos. FurCast suggests a cover using a model trained on online engagement scores from PetFinder’s Pawpularity dataset. A photo that attracts clicks might give a poor sense of Bruno’s size, so staff can choose another picture.
+
+The breed suggestion shows why that freedom matters. From Bruno’s cover photo, the model suggested Yorkshire Terrier with just 34% confidence. The staff member edited the breed field to German Shepherd. FurCast keeps the original suggestion visible so staff can see where the two differ.
+
+A staff member also noted that Bruno walks well on a leash. Gemini can use details like that to draft an adoption bio. If the service is unavailable or the draft fails our checks, FurCast offers an editable template.
+
+![Staff can check Bruno’s details and revise his bio before publishing.](intake.png){width=75% fig-alt="Bruno’s review screen shows two photos, an edited breed field, behavior notes, and an editable draft that mentions his leash manners."}
+
+## Adoption or departure?
+
+When staff publish Bruno’s profile, FurCast uses details such as his age, how he entered the shelter, and his time in care to make two forecasts. Staff can sort the dashboard by either one.
+
+<style>
+#bruno-dashboard {overflow: hidden;}
+#bruno-dashboard img {width: 121.62%; max-width: none; margin-left: -21.62%;}
+</style>
+
+::: {#bruno-dashboard}
+![FurCast estimates a 66% chance that Bruno will be adopted in the next 30 days and a median remaining stay of 20 days.](dashboard.png){fig-alt="Bruno’s open profile appears beside a table showing estimated remaining stays of 20 days for Bruno, 13 for Luna, and 12 for Mimi."}
+:::
+
+Bruno has the highest estimated chance of adoption **within 30 days** among the three animals shown. Why does he also have the longest estimated stay? The first forecast counts only adoptions. The second counts every way an animal can leave care. For example, another dog could return to its owner tomorrow while Bruno finds an adoptive family three weeks from now.
+
+## Learning from shelter stays
+
+We paired [Austin Animal Center intake records](https://data.austintexas.gov/Health-and-Community-Services/Austin-Animal-Center-Intakes/pyqf-r2dc/about_data) with [recorded outcomes](https://data.austintexas.gov/Health-and-Community-Services/Austin-Animal-Center-Outcomes/gsvs-ypi7/about_data) to reconstruct individual stays. One challenge was deciding what to do with animals still in care when the records ended. We knew how long they had stayed so far, even though we couldn’t see their departure dates.
+
+A statistical method called a Cox model lets us use that partial information to estimate the median time left until any departure, including a transfer or a return home. A separate model called LightGBM combines patterns in details such as age and intake circumstances to estimate the probability of adoption over the next month.
+
+We deployed the web app and its prediction services on Google Kubernetes Engine. GitHub Actions runs tests and deploys application updates. Our training workflow also checks whether the data, code, or settings have changed. When we repeated a training run with identical inputs, it skipped the duplicate work.
+
+Updating the forecasts requires another check. A new model must pass a comparison with the existing model on animals neither learned from. We kept automatic rollout off because we still needed enough new animals with sufficient time to observe their outcomes.
+
+## Who gets a second look?
+
+We [tested a newly trained model](https://github.com/schen0320/AC215_FurCast/blob/main/docs/M5_ML_METRICS.md) on 1,025 historical stays that began in August 2026. We compared its forecasts with a baseline that used no individual animal details. We measured how far each probability fell from what happened, giving larger errors more weight.
+
+At intake, the model reduced that error by about **28 percent**. Among the 192 stays still underway on day 30, the improvement shrank to **about 5 percent**. The smaller gain after a month gives us a reason to ask what staff have learned about an animal since intake.
+
+If Bruno were still waiting after a month, his caregiver could open his profile from the dashboard and check whether it reflects the dog they know today. Perhaps he’s learned to settle quietly on a busy sidewalk. A short story about that walk could tell a family more than the word “playful.”
+
+We’d like to see which animals staff choose to revisit with FurCast, what they change in those profiles, and whether those animals find homes sooner.
