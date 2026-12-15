@@ -12,7 +12,7 @@ author:
     github: jialingd
 categories: [Time series, Forecasting, RAG, LLM, Kubernetes]
 image: cover.jpg
-image-alt: "The ResearchPulse dashboard: a grid of emerging AI/ML topics, each with a small growth curve and its chance to grow, next to a Hot right now list of the most discussed topics."
+image-alt: "The ResearchPulse logo, a letter R whose stroke turns into a rising purple wave, next to the words ResearchPulse and Spot emerging AI/ML research before it breaks, on a dark purple background with a dotted line climbing to the right."
 other-links:
   - text: Code on GitHub
     icon: github
