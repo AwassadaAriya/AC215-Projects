@@ -1,0 +1,68 @@
+---
+title: EduTranscribe
+subtitle: Helping Little Hands Write
+description: Young children’s spelling carries meaning, even when it is hard to read. EduTranscribe pairs verbatim and adult-readable transcriptions with teacher review, visible annotations, and a conversation that stays with each writing sample.
+author:
+- name: Hyejoo Yun
+- name: Julie Jung
+- name: Kseniia Burdiuzha
+- name: Yuhan Luo
+categories:
+- LLM
+- Computer vision
+- Kubernetes
+- Serverless
+image: cover.jpg
+image-alt: A smiling mint book and yellow pencil beside a notebook, two transcription cards, a chat bubble, and a teacher’s pen.
+other-links:
+- text: Code on GitHub
+  icon: github
+  href: https://github.com/juliejjung/AC215_EduTranscribe
+- text: Demo video
+  icon: play-btn
+  href: https://drive.google.com/file/d/14b7iZApUHcDQbNIbUDHPmAjMo5m_fL8d/view
+---
+
+## A small spelling, a big design decision
+
+“I lik my dog.” A reader can probably guess the meaning. But for a teacher, that missing “e” matters: it is part of how a child is learning to write. A tool that silently changes the sentence may make it easier to read while removing evidence the teacher needs.
+
+We built **EduTranscribe**, a web application that helps teachers read young children’s handwriting while keeping the original writing visible. Our guiding question was simple: how can AI help with the first read without taking over the teacher’s judgment?
+
+## Two versions, one child’s voice
+
+Instead of asking for one polished transcription, EduTranscribe produces two versions. **Verbatim** aims to preserve the student’s spelling, wording, and punctuation. **Adult-readable** offers an interpretation of the intended meaning. In our synthetic example, “I lik my dog.” stays unchanged in the first version and becomes “I like my dog.” in the second.
+
+Teachers see both beside the scanned page, so they can check what was written against what the model thinks it means. The distinction matters: an interpretation can be useful without becoming a replacement for the child’s own words.
+
+![Our live homepage introduces the two versions using a synthetic sentence.](live-homepage.jpg){fig-alt="EduTranscribe homepage showing the original sentence I lik my dog alongside verbatim and adult-readable versions, followed by Upload, Transcribe, and Review."}
+
+## Built around the teacher’s next action
+
+The workspace brings writing samples into one review flow. Teachers can open a scan, zoom into a difficult word, correct either text version, and save their notes. Comments stay visible beside their marked locations; drawing, boxes, and stickers add visual context that another reviewer can find.
+
+A compact chatbox sits near teacher notes. It keeps conversation history with the individual writing sample, making follow-ups such as “Make that shorter” possible. Teachers can select several replies, edit the chosen text, and add it to their notes. Chat suggestions become review content through that deliberate choice.
+
+![A synthetic preview shows a follow-up conversation and selective adoption into teacher notes.](chat-preview.jpg){fig-alt="Local synthetic chat preview with a feedback suggestion, the teacher asking Make it shorter, a shorter reply, and an Add to teacher notes button."}
+
+## More than a model call
+
+Behind the interface, a preprocessing service converts document pages into images. A FastAPI backend connects the Streamlit frontend to a separate OCR service using a pretrained vision-language model. Cloud Storage holds document assets, and Cloud SQL persists OCR runs and teacher reviews. Containerized services support our public Google Cloud Run demo; the team also configured Kubernetes deployment.
+
+One challenge was getting useful interpretation without letting it leak into verbatim transcription. We refined prompts to separate those tasks and address crossed-out or faint writing. We also built a separate logistic-regression model to suggest review priority from OCR signals. That priority concerns transcription difficulty, not a child’s ability or grade.
+
+## Promising results, with room to improve
+
+Our saved V5 evaluation report covers 455 compositions from 261 students. Its development validation split contains 105 compositions from 51 students, all in the Grade 1 cohort. We compare each output with its corresponding human reference using character and word error rates: lower is better.
+
+Median character and word error rates are 3.17% and 12.50% for verbatim transcription, and 2.17% and 5.71% for adult-readable text. These are promising results for typical samples. Mean character error rates are higher, at 34.05% and 28.15%, respectively, because some difficult samples produce substantial errors. The chart shows both the typical performance and the remaining reliability challenge.
+
+![Means and medians tell different stories on the 105-composition development validation split.](validation-results.jpg){fig-alt="Paired horizontal bars compare median and mean character and word error rates for verbatim and adult-readable outputs. Every mean is substantially higher than its median."}
+
+## Limitations
+
+These are development results, not a final independent test. The validation split covers only Grade 1, and scoring ignores case and punctuation. Difficult samples still require careful checking. We have not yet measured classroom time savings or learning outcomes, so teacher review remains essential.
+
+## A first read, with room for a second look
+
+By keeping interpretation separate from the child’s wording, EduTranscribe aims to support feedback without losing evidence of emerging literacy. Building EduTranscribe taught us that useful educational AI needs more than readable output. It needs a way to inspect mistakes, preserve context, and choose what to keep. Our next steps are broader independent evaluation and testing with teachers to learn whether the workflow actually helps them. For now, the principle is clear: AI offers a first read; the teacher has the final word.
