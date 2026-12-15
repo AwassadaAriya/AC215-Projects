@@ -96,3 +96,5 @@ You can try Earthgrep at [earthgrep.com](https://earthgrep.com).
 ## Acknowledgments
 
 Thanks to Pavlos Protopapas and the AC215 teaching staff, especially to Alyssa for her feedback and mentorship.
+
+The AlphaEarth Foundations Satellite Embedding dataset is produced by Google and Google DeepMind (CC-BY 4.0). Map data © OpenStreetMap contributors (ODbL). Aerial imagery: Esri World Imagery.
